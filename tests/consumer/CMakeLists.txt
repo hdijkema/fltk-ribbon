@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.24)
+project(ribbon-installed-consumer LANGUAGES CXX)
+find_package(fltk-ribbon 0.1 CONFIG REQUIRED)
+add_executable(ribbon-consumer ../contracts.cpp)
+target_link_libraries(ribbon-consumer PRIVATE fltk-ribbon::fltk-ribbon)
+enable_testing()
+add_test(NAME installed-ribbon-contracts COMMAND ribbon-consumer)
+set_tests_properties(installed-ribbon-contracts PROPERTIES TIMEOUT 30)
