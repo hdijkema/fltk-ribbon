@@ -57,3 +57,18 @@ wrap/position tools; References covers notes/captions/cross-references/TOC; Revi
 covers comments and tracked changes. These are application page definitions, not
 built-in categories hardcoded into the generic library. Unsupported engine actions
 must not appear to work merely because a ribbon control exists.
+
+## Broader insertion and formatting reference (2026-11-30)
+
+Typelior's [capability map](../../typelior/docs/INTERFACE-CAPABILITIES.md) records
+the owner's Insert/Table Design/Table Layout reference scope. Planned reusable
+interaction includes dropdown/split-button composition, a dimension-grid picker,
+galleries and property controls. Prefer existing native/open-source controls and
+document concrete packaging/API decisions before adding new widget code. Keep
+dimension preview/cancel separate from a host's single authored commit.
+
+The component does not own table spans, border/shading styles, document style
+inheritance or editor structural selection. Those belong to engine/viewport/host
+boundaries. Contextual Table Design/Layout pages are host definitions to introduce
+when supported commands become available. This is a planned extension direction;
+no additional control is delivered by this document update.
