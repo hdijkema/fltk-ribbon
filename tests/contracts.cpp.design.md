@@ -41,3 +41,18 @@ than duplicating the painter or asserting cosmetic pixels.
 Pending pointer selection is restored on hide/deactivation, and releasing outside
 a tile cancels its activation. A synthetic press followed by Escape verifies that
 no selected value or command remains after cancel.
+
+## Fitted ribbon height (2026-11-30)
+
+Expanded height is now 150 logical pixels. Page::layout records horizontal overflow
+remaining after group compaction. Ribbon adds only the actual native scrollbar
+height when needed (local override or FLTK default); collapsed height stays 30.
+layout fits the selected page and notifies the host on a real height change.
+Native selection/availability avoid duplicate callbacks. A programmatic select
+still invokes no action callback, but a changed fitted height notifies geometry.
+Constructor height is an initial value; layout normalizes it to preferred_height.
+
+This removes 16 unused bottom pixels in the ordinary layout while preserving
+caption/scrollbar clearance for overflow. Native contracts check both widths and
+collapse/expand. Source/installed ribbon tests pass 1/1; Typelior suites 13/13 each.
+No document model/layout/recovery data changes.

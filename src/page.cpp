@@ -81,6 +81,7 @@ void Page::layout() {
         candidate->folded = true;
         total -= candidate->group->w() - 90;
     }
+    overflow_ = total > scroll_->w();
     const int offset = std::clamp(scroll_->xposition(), 0, std::max(0, total - scroll_->w()));
     scroll_->scroll_to(offset, 0);
     int left = scroll_->x() - offset;

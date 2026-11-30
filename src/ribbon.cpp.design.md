@@ -23,3 +23,18 @@ and theme changes are host property updates followed by layout, not document edi
 All operations and callbacks run on the GUI thread. No worker, storage, CSS, SVG
 or document dependency exists in the library. Native/installed contracts cover
 parenting, callbacks, keyboard tabs, context order, focus, overflow and collapse.
+
+## Fitted ribbon height (2026-11-30)
+
+Expanded height is now 150 logical pixels. Page::layout records horizontal overflow
+remaining after group compaction. Ribbon adds only the actual native scrollbar
+height when needed (local override or FLTK default); collapsed height stays 30.
+layout fits the selected page and notifies the host on a real height change.
+Native selection/availability avoid duplicate callbacks. A programmatic select
+still invokes no action callback, but a changed fitted height notifies geometry.
+Constructor height is an initial value; layout normalizes it to preferred_height.
+
+This removes 16 unused bottom pixels in the ordinary layout while preserving
+caption/scrollbar clearance for overflow. Native contracts check both widths and
+collapse/expand. Source/installed ribbon tests pass 1/1; Typelior suites 13/13 each.
+No document model/layout/recovery data changes.

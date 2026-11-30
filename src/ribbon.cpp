@@ -64,7 +64,11 @@ Ribbon::Ribbon(int x, int y, int width, int height) : Fl_Group(x, y, width, heig
     tabs_->callback([](Fl_Widget*, void* context) {
         auto& ribbon = *static_cast<Ribbon*>(context);
         if (ribbon.collapsed()) ribbon.collapsed(false);
-        else ribbon.do_callback();
+        else {
+            const int old_height = ribbon.h();
+            ribbon.layout();
+            if (ribbon.h() == old_height) ribbon.do_callback();
+        }
     }, this);
     tabs_->end(); end();
 }
@@ -81,6 +85,15 @@ Page& Ribbon::add_page(const char* caption) {
 }
 
 Page* Ribbon::selected() const noexcept { return static_cast<Page*>(tabs_->value()); }
+
+// Keep scrollbar clearance only when compact groups still exceed page width.
+int Ribbon::preferred_height() const noexcept {
+    if (collapsed_) return 30;
+    const auto* page = selected();
+    if (!page || !page->overflow_) return 150;
+    const int local_size = page->scroll_->scrollbar_size();
+    return 150 + (local_size ? local_size : Fl::scrollbar_size());
+}
 
 void Ribbon::select(Page& page) {
     if (!available(page)) throw std::invalid_argument("Ribbon page is unavailable");
@@ -110,7 +123,9 @@ void Ribbon::available(Page& page, bool value) {
     if (current && current != &page) tabs_->value(current);
     else tabs_->value();
     if (focused) Fl::focus(tabs_);
-    layout(); do_callback();
+    const int old_height = h();
+    layout();
+    if (h() == old_height) do_callback();
 }
 
 // Capture focus before hiding content: FLTK may clear it during hide().
@@ -124,7 +139,8 @@ void Ribbon::collapsed(bool value) {
 }
 
 // Style values are ordinary FLTK properties. Page selection colors follow their
-// pane backgrounds, while the tabs retain the host's selection accent.
+// pane backgrounds, while the tabs retain the host's selection accent. Fit height
+// after width/compaction is known, then notify the host only on a real change.
 void Ribbon::layout() {
     tabs_->resize(x(), y(), w(), h());
     for (const auto& entry : pages_) {
@@ -133,7 +149,15 @@ void Ribbon::layout() {
         page.selection_color(page.color());
         if (collapsed_) page.scroll_->hide(); else page.scroll_->show();
     }
+    const int fitted = preferred_height();
+    const bool height_changed = h() != fitted;
+    if (height_changed) {
+        Fl_Widget::resize(x(), y(), w(), fitted);
+        tabs_->resize(x(), y(), w(), fitted);
+        for (const auto& entry : pages_) entry.page->resize(x(), y() + 30, w(), std::max(1, fitted - 30));
+    }
     tabs_->redraw(); redraw();
+    if (height_changed) do_callback();
 }
 
 void Ribbon::resize(int x, int y, int width, int height) {

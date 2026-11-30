@@ -148,6 +148,7 @@ int main() {
             rejects([&] { group.add_control(*action, -1, 0, 20, 20); });
             rejects([&] { group.add_control(group, 0, 0, 20, 20); });
             require(action->parent() == &group, "Rejected placement changed ownership");
+            ribbon->layout();
             window.end(); window.show(); Fl::check();
             require(ribbon->selected() == &home, "Initial page is wrong");
             Fl::focus(&ribbon->tabs()); right(ribbon->tabs());
@@ -161,17 +162,19 @@ int main() {
             ribbon->available(context, true);
             require(context.parent() == &ribbon->tabs() && ribbon->tabs().child(2) == &context, "Context reactivation lost tab order");
             ribbon->select(home); ribbon->resize(10, 10, 300, 166); Fl::check();
+            require(ribbon->h() == 150 + Fl::scrollbar_size(), "Overflow clipped caption or reserved incorrect scrollbar height");
             home.reveal(*far); Fl::check();
             require(home.scroll().xposition() > 0 && far->x() >= home.scroll().x() &&
                 far->x() + far->w() <= home.scroll().x() + home.scroll().w(), "Overflow action cannot be revealed");
             ribbon->resize(0, 0, 1600, 166); Fl::check();
+            require(ribbon->h() == 150, "Wide ribbon retained unused bottom scrollbar space");
             if (home.scroll().xposition() != 0) throw std::runtime_error("Wide resize retained offset=" + std::to_string(home.scroll().xposition()) +
                 " scroll-width=" + std::to_string(home.scroll().w()) + " first-group-width=" + std::to_string(group.w()));
             Fl::focus(action); ribbon->collapsed(true);
             require(ribbon->h() == 30 && !home.scroll().visible() && Fl::focus() == &ribbon->tabs(),
                 "Collapsed ribbon retained content or hidden keyboard focus");
             right(ribbon->tabs());
-            require(ribbon->h() == 166 && home.scroll().visible() && action->value() == 1,
+            require(ribbon->h() == 150 && home.scroll().visible() && action->value() == 1,
                 "Native tab selection did not expand or retain control state");
             ribbon->available(context, false); // Hidden pages must also be destroyed.
             window.hide();

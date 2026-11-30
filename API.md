@@ -87,7 +87,8 @@ operations, callbacks and destruction run on the GUI thread.
 true restores original order. Foreign pages/groups reject. `select(page)` requires
 availability and invokes no synthetic callback. Native page changes, availability
 and collapse report through Ribbon's ordinary callback. `collapsed(bool)` changes
-height to `preferred_height()` (30/166); hosts resize the workspace in that callback.
+height to `preferred_height()` (30 collapsed, 150 expanded plus a native scrollbar only
+when the selected page still overflows); hosts resize the workspace in that callback.
 Selecting a tab expands a collapsed ribbon. `tabs()` lends native focus access.
 
 Apply ordinary native properties or optional CSS, then `layout()`. Hosts own labels,
@@ -100,3 +101,7 @@ virtualized galleries and other platforms remain open.
 See [ADR-003](docs/adr/003-preview-gallery.md) for native source inspection and the
 preview/grid API decision. Gallery-grid outside dismissal does not change the
 older compact-group panels, which still require Close/Escape.
+
+Ribbon::layout fits height and reports real geometry changes. This also applies
+to select(page) when its fitted height differs; no action is synthesized. Constructor
+height is an initial value. Call layout after construction/translation/theme edits.

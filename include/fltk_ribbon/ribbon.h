@@ -147,6 +147,7 @@ private:
     struct Entry { Group* group; Fl_Button* compact; bool folded = false; };
     std::vector<Entry> groups_; // Borrowed FLTK children, never separately deleted.
     Group* open_ = nullptr;
+    bool overflow_ = false;
 };
 
 // goal: Reusable native ribbon with pages, groups, overflow and collapsed mode.
@@ -158,15 +159,16 @@ private:
 //            pages remain owned but outside the tabs, retaining controls/state.
 class Ribbon : public Fl_Group {
 public:
-    Ribbon(int x, int y, int width, int height = 166);
+    Ribbon(int x, int y, int width, int height = 150);
     Page& add_page(const char* caption);
     Page* selected() const noexcept;
-    void select(Page& page); // Available owned page; no synthetic callback.
+    void select(Page& page); // No action callback; a fitted height change notifies.
     void available(Page& page, bool value); // Reject foreign pages; restore a safe selection.
     bool available(const Page& page) const;
     void collapsed(bool value); // Resize to preferred height and notify host on change.
     bool collapsed() const noexcept { return collapsed_; }
-    int preferred_height() const noexcept { return collapsed_ ? 30 : 166; }
+    // Fit the 108-pixel groups; reserve extra height only for actual page overflow.
+    int preferred_height() const noexcept;
     void layout(); // After host label/theme changes; no document/input side effects.
     void resize(int x, int y, int width, int height) override;
     int handle(int event) override;
