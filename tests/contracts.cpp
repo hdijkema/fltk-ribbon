@@ -3,6 +3,7 @@
 #include <FL/Fl.H>
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Double_Window.H>
+#include <FL/Fl_Choice.H>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -26,6 +27,37 @@ void right(Fl_Tabs& tabs) {
     const auto result = tabs.handle(FL_KEYDOWN);
     Fl::e_keysym = old_key; Fl::e_state = old_state;
     require(result == 1, "Native tabs did not handle Right");
+}
+
+// Dismiss the real native menu without a physical keyboard or system clipboard.
+void dismiss_menu(void* context) {
+    auto* grab = Fl::grab();
+    if (!grab) return;
+    *static_cast<bool*>(context) = true;
+    const int old = Fl::e_keysym;
+    Fl::e_keysym = FL_Escape;
+    Fl::handle(FL_KEYDOWN, grab);
+    Fl::e_keysym = old;
+}
+
+struct PanelProbe { Group* group; Fl_Button* action; bool observed = false; };
+void inspect_panel(void* context) {
+    auto& probe = *static_cast<PanelProbe*>(context);
+    auto* panel = Fl::modal();
+    if (!panel) return;
+    probe.observed = panel->contains(probe.group) && probe.group->contains(probe.action) && probe.action->active_r();
+    probe.action->do_callback();
+    panel->do_callback();
+}
+
+void escape_panel(void* context) {
+    auto* panel = Fl::modal();
+    if (!panel) return;
+    *static_cast<bool*>(context) = true;
+    const int old = Fl::e_keysym;
+    Fl::e_keysym = FL_Escape;
+    Fl::handle(FL_SHORTCUT, panel);
+    Fl::e_keysym = old;
 }
 }
 
@@ -91,6 +123,78 @@ int main() {
             window.hide();
         }
         require(deaths == 1, "Transferred controls were leaked or destroyed twice");
+        {
+            Fl_Double_Window window(900, 260, "Ribbon composition contracts");
+            auto* ribbon = new Ribbon(0, 0, 900);
+            auto& page = ribbon->add_page("Home");
+            auto& commands = page.add_group("Commands");
+            commands.collapse_priority(10);
+            auto& large = commands.add_column(72);
+            int clicks = 0, menu_clicks = 0;
+            auto* action = new LifetimeButton(deaths);
+            action->copy_label("Action");
+            action->callback([](Fl_Widget*, void* p) { ++*static_cast<int*>(p); }, &clicks);
+            auto* split = new SplitButton(*action);
+            split->menu().add("Alternative", 0, [](Fl_Widget*, void* p) { ++*static_cast<int*>(p); }, &menu_clicks);
+            large.add_control(*split, 3);
+            auto& small = commands.add_column(90, 2);
+            auto* toggle = new Fl_Button(0, 0, 1, 1, "Bold");
+            toggle->type(FL_TOGGLE_BUTTON); toggle->value(1);
+            small.add_control(*toggle);
+            auto* choice = new Fl_Choice(0, 0, 1, 1);
+            choice->add("One|Two"); choice->value(1);
+            small.add_control(*choice);
+            auto* rejected = new Fl_Button(0, 0, 1, 1);
+            rejects([&] { small.add_control(*rejected); });
+            require(rejected->parent() == &window, "Full column changed rejected control ownership");
+            rejects([&] { commands.add_control(*rejected, 0, 0, 20, 20); });
+            require(split->h() == 76 && toggle->h() == 37 && choice->y() == toggle->y() + 39,
+                "Automatic large/two-row geometry is wrong");
+            auto& styles = page.add_group("Styles");
+            styles.collapse_priority(20);
+            auto& column = styles.add_column(250);
+            auto* gallery = new Gallery(0, 0, 250, 76);
+            column.add_control(*gallery, 3);
+            Fl_Button* final = nullptr;
+            for (int i = 0; i < 5; ++i) {
+                final = new Fl_Button(0, 0, 1, 1);
+                final->copy_label(("Style " + std::to_string(i)).c_str());
+                gallery->add_item(*final, 88);
+            }
+            window.end(); window.show(); ribbon->layout(); Fl::check();
+            require(!page.compact(commands) && !page.compact(styles), "Wide ribbon unexpectedly compacted");
+            action->do_callback();
+            require(clicks == 1 && menu_clicks == 0, "Split main action also invoked menu");
+            bool native_menu = false;
+            Fl::add_timeout(.02, dismiss_menu, &native_menu);
+            const auto* picked = split->menu().popup();
+            Fl::remove_timeout(dismiss_menu, &native_menu);
+            require(native_menu && !picked && menu_clicks == 0 && clicks == 1, "Native split menu cancel invoked an action");
+            Fl::focus(final); gallery->handle(FL_KEYUP);
+            require(gallery->xposition() > 0 && final->x() + final->w() <= gallery->x() + gallery->w(), "Gallery cannot reveal focused overflow");
+            ribbon->resize(0, 0, 360, 166); Fl::check();
+            require(page.compact(styles) && !page.compact(commands), "Collapse priority was not respected");
+            require(Fl::focus() && Fl::focus()->visible_r() && !styles.contains(Fl::focus()), "Compaction left focus in hidden controls");
+            ribbon->resize(0, 0, 210, 166); Fl::check();
+            require(page.compact(commands), "Narrow ribbon did not compact commands");
+            PanelProbe probe{&commands, action};
+            Fl::add_timeout(.02, inspect_panel, &probe);
+            page.open(commands);
+            Fl::remove_timeout(inspect_panel, &probe);
+            require(probe.observed && clicks == 2 && commands.parent() == &page.scroll() && !commands.visible(),
+                "Panel did not reuse real controls or restore compact ownership");
+            require(toggle->value() == 1 && choice->value() == 1, "Compaction lost native control state");
+            bool escaped = false;
+            Fl::add_timeout(.02, escape_panel, &escaped);
+            page.open(commands);
+            Fl::remove_timeout(escape_panel, &escaped);
+            require(escaped && clicks == 2 && commands.parent() == &page.scroll(), "Panel Escape invoked an action or lost ownership");
+            ribbon->resize(0, 0, 900, 166); Fl::check();
+            require(!page.compact(commands) && commands.visible() && action->w() == 72 && split->h() == 76,
+                "Expanding failed to restore layout/state");
+            window.hide();
+        }
+        require(deaths == 2, "Flyout controls were leaked or destroyed twice");
         std::cout << "PASS native ribbon parenting, callbacks, keyboard tabs, contextual pages, overflow and collapse\n";
         return 0;
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }

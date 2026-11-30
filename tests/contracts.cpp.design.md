@@ -16,3 +16,14 @@ die with the ribbon. No clipboard, document, recovery, preference or external fi
 
 This tests native event payloads and behavior on Windows, not a screen-reader,
 real keyboard delivery on every OS or complete accessibility/key-tip coverage.
+
+## Composition and responsive panels
+
+A second synthetic window tests automatic two/three-row geometry and failed full
+column insertion without owner changes. Split main and menu contexts are separate;
+a timed Escape dismisses the actual native menu without invoking either action.
+Gallery keyboard-focus overflow is revealed. Priority compacts Styles before Commands.
+A timed panel action checks that the real group/action live under the modal window,
+then dismisses it; another opening exercises native Escape with no command. Reopening/
+widening preserves native choice/toggle values and exactly-once destruction. Event
+globals/timers are restored. The same contract runs from an installed consumer.

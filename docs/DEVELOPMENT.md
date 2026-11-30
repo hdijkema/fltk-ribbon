@@ -3,7 +3,9 @@
 | File | Responsibility | Design |
 | --- | --- | --- |
 | [ribbon.h](../include/fltk_ribbon/ribbon.h) | Group/Page/Ribbon API and ownership | [design](../include/fltk_ribbon/ribbon.h.design.md) |
-| [ribbon.cpp](../src/ribbon.cpp) | Native layout, context, focus and overflow | [design](../src/ribbon.cpp.design.md) |
+| [ribbon.cpp](../src/ribbon.cpp) | Group columns, ribbon tabs/context/focus | [design](../src/ribbon.cpp.design.md) |
+| [page.cpp](../src/page.cpp) | Responsive groups and retained-control panels | [design](../src/page.cpp.design.md) |
+| [controls.cpp](../src/controls.cpp) | Native columns, split actions and gallery | [design](../src/controls.cpp.design.md) |
 | [CMakeLists.txt](../CMakeLists.txt) | Static library and package exports | [design](../CMakeLists.txt.design.md) |
 | [Package config](../cmake/fltk-ribbon-config.cmake.in) | Independent installed discovery | [design](../cmake/fltk-ribbon-config.cmake.in.design.md) |
 | [Example](../examples/ribbon.cpp) | Ordinary standalone action host | [design](../examples/ribbon.cpp.design.md) |
@@ -37,3 +39,22 @@ Typelior separately qualifies actual command mapping, context transitions,
 light/dark chrome, translation, collapsed workspace and synthetic recovery.
 Mandatory tests use no system clipboard/user data. Other platforms, screen-reader
 behavior, custom key tips and complete Office-equivalent controls remain open.
+
+## Foundation interaction flow
+
+```mermaid
+flowchart LR
+    Resize[Window resize] --> Layout[Page layout and collapse priorities]
+    Layout --> Trigger[Compact group trigger]
+    Trigger --> Panel[Same controls in bounded panel]
+    Panel --> Callback[Original native callback]
+    Callback --> Host[Host command and history]
+    Panel --> Restore[Close / Escape restores owner and focus]
+```
+
+The source and independently installed consumer each pass 1/1 expanded contracts.
+Typelior source and installed suites each pass 13/13; actual light/dark/narrow and
+font-panel captures plus the production PDF were inspected. Tests use synthetic
+isolated state. See [ADR-002](adr/002-ribbon-foundation.md) for component selection
+and the deliberate first modal-panel limit. The host supplies SVG/CSS; fltk-cell's
+data-cell drawers/editors do not replace ribbon widget composition.

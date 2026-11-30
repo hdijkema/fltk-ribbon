@@ -13,12 +13,37 @@ Group::Group(int x, int y, int width, const char* caption) : Fl_Group(x, y, widt
 
 // Keep application controls native and validate before transferring their owner.
 void Group::add_control(Fl_Widget& control, int left, int top, int width, int height) {
-    if (control.contains(this) || left < 0 || top < 0 || width <= 0 || height <= 0 ||
+    if (!columns_.empty() || control.contains(this) || left < 0 || top < 0 || width <= 0 || height <= 0 ||
         left > w() - 12 - width || top > 76 - height)
         throw std::invalid_argument("Ribbon control must fit its group's content band");
     Fl_Group::add(control);
     control.resize(x() + 6 + left, y() + 4 + top, width, height);
     redraw();
+}
+
+// Automatic columns derive the expanded width from actual controls, not host x/y.
+Column& Group::add_column(int width, int rows) {
+    if (rows < 1 || rows > 3 || width < 24 || width > 1024 || (columns_.empty() && children()))
+        throw std::invalid_argument("Use columns or manual placement in one ribbon group");
+    int left = 6;
+    for (auto* column : columns_) left += column->w() + 4;
+    if (left + width + 6 > 4096) throw std::invalid_argument("Ribbon group exceeds 4096 pixels");
+    auto* saved = Fl_Group::current();
+    begin();
+    auto* column = new Column(x() + left, y() + 4, width, rows);
+    Fl_Group::current(saved);
+    columns_.push_back(column);
+    resize(x(), y(), left + width + 6, h());
+    init_sizes();
+    return *column;
+}
+
+// A caption action is still a native host button with its own callback/lifetime.
+void Group::launcher(Fl_Button& button) {
+    if (button.contains(this)) throw std::invalid_argument("Invalid ribbon launcher");
+    Fl_Group::add(button);
+    button.resize(x() + w() - 21, y() + h() - 21, 16, 16);
+    init_sizes();
 }
 
 // Native controls draw themselves; only the caption and group separator are new.
@@ -27,59 +52,7 @@ void Group::draw() {
     fl_color(fl_color_average(labelcolor(), color(), .3f));
     fl_line(x() + w() - 1, y() + 4, x() + w() - 1, y() + h() - 6);
     fl_color(labelcolor()); fl_font(labelfont(), std::max(10, labelsize() - 2));
-    if (label()) fl_draw(label(), x() + 4, y() + h() - 24, w() - 10, 20, FL_ALIGN_CENTER | FL_ALIGN_INSIDE);
-}
-
-// Constructors close their groups so subsequent host widgets cannot accidentally
-// become children of an implementation detail.
-Page::Page(int x, int y, int width, int height, const char* caption) : Fl_Group(x, y, width, height) {
-    copy_label(caption); box(FL_FLAT_BOX); clip_children(1); resizable(nullptr);
-    scroll_ = new Fl_Scroll(x + 5, y + 5, std::max(1, width - 10), std::max(1, height - 10));
-    scroll_->type(Fl_Scroll::HORIZONTAL); scroll_->box(FL_FLAT_BOX); scroll_->end(); end();
-}
-
-// Create inside the scroll owner while restoring the host's construction context.
-Group& Page::add_group(const char* caption, int width) {
-    if (width < 24 || width > 4096) throw std::invalid_argument("Ribbon group width must be 24..4096");
-    auto* saved = Fl_Group::current();
-    scroll_->begin();
-    auto* group = new Group(0, 0, width, caption);
-    Fl_Group::current(saved);
-    groups_.push_back(group); layout();
-    return *group;
-}
-
-// A wider window clamps obsolete scroll offsets; narrow windows retain access
-// to every group through the standard horizontal scrollbar.
-void Page::layout() {
-    int total = 0;
-    for (auto* group : groups_) total += group->w() + 4;
-    const int offset = std::clamp(scroll_->xposition(), 0, std::max(0, total - scroll_->w()));
-    scroll_->scroll_to(offset, 0);
-    int left = scroll_->x() - offset;
-    for (auto* group : groups_) {
-        group->resize(left, scroll_->y() + 2, group->w(), 108);
-        left += group->w() + 4;
-    }
-    scroll_->redraw();
-}
-
-void Page::resize(int x, int y, int width, int height) {
-    Fl_Widget::resize(x, y, width, height);
-    scroll_->resize(x + 5, y + 5, std::max(1, width - 10), std::max(1, height - 10));
-    layout();
-}
-
-// Keyboard traversal can reach controls beyond the viewport. Reveal their bounds
-// without copying callbacks or altering the host's current action state.
-void Page::reveal(const Fl_Widget& control) {
-    if (!scroll_->contains(&control)) throw std::invalid_argument("Control does not belong to this ribbon page");
-    const int right = scroll_->x() + scroll_->w() - 4;
-    int offset = scroll_->xposition();
-    if (control.x() < scroll_->x()) offset -= scroll_->x() - control.x() + 3;
-    else if (control.x() + control.w() > right) offset += control.x() + control.w() - right;
-    scroll_->scroll_to(std::max(0, offset), 0);
-    layout();
+    if (label()) fl_draw(label(), x() + 4, y() + h() - 24, w() - 30, 20, FL_ALIGN_CENTER | FL_ALIGN_INSIDE);
 }
 
 // Native tabs retain their own mnemonics, keyboard dispatch and overflow menu.

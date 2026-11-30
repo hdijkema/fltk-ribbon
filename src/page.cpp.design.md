@@ -1,0 +1,38 @@
+# Responsive page and expanded-group panel
+
+Page owns an inset native horizontal Fl_Scroll. Each entry references one real
+Group and a separate compact trigger; both are FLTK-owned. Group widths describe
+expanded presentation. layout begins with every group expanded, then compacts the
+highest nonnegative collapse priority (rightmost on a tie) until the page fits.
+A compact slot takes 90 logical pixels. Negative priority and widths at most 90
+retain expanded presentation. Native scrolling remains the fallback below the
+minimum width. Widening restores groups and clamps obsolete scroll offsets.
+
+Compact triggers copy the current group caption/theme at layout. Hiding a focused
+expanded group transfers focus to its now-visible trigger. reveal maps hidden
+controls to that trigger instead of scrolling stale expanded bounds. No application
+command runs during resize, reparenting, reveal or translation/theme layout.
+
+open runs a bounded native modal Panel, with a horizontal Fl_Scroll if its group
+is wider than the screen work area. The same Group is temporarily reparented into
+that panel; open_ prevents status-driven Page::layout from relocating it. Native
+choices, menus, inputs and nested dialogs keep their real objects/callbacks.
+Close/Escape dismiss without synthesizing an action. Commands may publish edits
+immediately, using the host's own history; closing does not undo them. Reopening
+retains current values. A command that deliberately focuses the editor can close
+the panel after its native release/keypress; ordinary dismissal returns to the
+trigger. Restoration returns the group to its scroll owner on normal/exception
+exit before the stack panel destroys its children. No clone owns a second state.
+
+The host must keep the ribbon/page/group alive during open; callbacks must not
+clear/destroy/reparent managed ribbon objects. It must not synchronously open
+another panel on the same page. This first panel uses Close/Escape rather than
+outside-click dismissal; modal FLTK blocks clicks in other windows. No global
+event-dispatch replacement or mouse grab is installed, preserving nested native
+menus/dialogs. Modeless menu-like dismissal is a future interaction improvement.
+
+Native tests cover collapse priority, expand/retained values, actual panel action,
+Escape, ownership and exact destruction. Typelior smoke changes its real font
+choice from the compact panel and undoes the resulting canonical edit. Actual
+wide/narrow/light/dark and panel captures are inspected on Windows. Other OS/DPI
+combinations and screen readers remain unqualified.

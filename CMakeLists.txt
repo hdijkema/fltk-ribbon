@@ -5,7 +5,7 @@ option(FLTK_RIBBON_BUILD_EXAMPLE "Build a standalone native ribbon example" ${PR
 if(NOT TARGET fltk::fltk)
     find_package(FLTK 1.4.5 CONFIG REQUIRED)
 endif()
-add_library(fltk-ribbon STATIC src/ribbon.cpp)
+add_library(fltk-ribbon STATIC src/ribbon.cpp src/page.cpp src/controls.cpp)
 add_library(fltk-ribbon::fltk-ribbon ALIAS fltk-ribbon)
 target_compile_features(fltk-ribbon PUBLIC cxx_std_17)
 target_include_directories(fltk-ribbon PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)

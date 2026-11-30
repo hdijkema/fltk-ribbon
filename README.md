@@ -1,9 +1,9 @@
 # fltk-ribbon
 A ribbon implementation for FLTK.
 
-Reusable native ribbon for Typelior and other FLTK applications. The first native
-Group/Page/Ribbon implementation, static CMake package, standalone example and
-source/installed interaction contracts are implemented.
+Reusable native ribbon for Typelior and other FLTK applications. Measured native columns, large/small controls, separate split-button menus,
+button galleries and priority-based compact groups are implemented, alongside the
+static CMake package, standalone example and source/installed interaction contracts.
 
 The ribbon owns presentation and interaction: pages, groups, controls, resizing,
 keyboard navigation and theme hooks. The host application owns actions, document
@@ -16,5 +16,8 @@ The library depends only on FLTK 1.4.5 and C++17, with no normal-build downloads
 Typelior supplies light/dark CSS and reusable fltk-toolbar SVG controls, mapping
 ribbon/menu/keyboard actions to the same document commands. Native tab overflow,
 scrollable groups, retained contextual pages and collapsed mode are included.
+Compact groups open the same native controls in a bounded panel with Close/Escape.
+Panel outside-click dismissal is not yet implemented. See the
+[foundation decision](docs/adr/002-ribbon-foundation.md).
 Key-tip overlays, screen-reader qualification and complete Office controls remain
 later work. Windows/MSVC Release source and installed contracts pass 1/1 each.

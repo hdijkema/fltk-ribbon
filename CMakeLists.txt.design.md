@@ -12,3 +12,10 @@ install through standard CMake facilities. MSVC source uses UTF-8 and /W4.
 tests/consumer configures independently through find_package; it does not include
 the source build as a subdirectory. Windows/MSVC Release source and installed
 contracts have passed. Other platforms/distribution toolchains remain unqualified.
+
+## Foundation sources
+
+The same static target now compiles ribbon.cpp (Group/Ribbon), page.cpp (responsive
+Page/panel) and controls.cpp (Column/SplitButton/Gallery). All public types remain
+in the installed ribbon.h and require no new link dependency. The independent
+consumer compiles the expanded contracts against the installed archive/header.

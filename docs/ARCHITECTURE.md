@@ -3,7 +3,8 @@
 Status: initial native slice implemented; see [API](../API.md) and
 [module/build guide](DEVELOPMENT.md). The owner created
 this repository for a Word-like ribbon reusable outside Typelior. Keep the existing
-root LGPL license; do not copy Microsoft assets or require a proprietary toolkit.
+root LGPL license; do not copy proprietary Office artwork or require a proprietary
+toolkit. Reusing explicitly licensed open-source artwork is allowed with attribution.
 
 ## Responsibilities and ownership
 
@@ -70,5 +71,22 @@ dimension preview/cancel separate from a host's single authored commit.
 The component does not own table spans, border/shading styles, document style
 inheritance or editor structural selection. Those belong to engine/viewport/host
 boundaries. Contextual Table Design/Layout pages are host definitions to introduce
-when supported commands become available. This is a planned extension direction;
-no additional control is delivered by this document update.
+when supported commands become available. The broader insertion scope remains planned. The following foundation delivery
+implements concrete composition controls without claiming document-model support.
+
+## Implemented ribbon foundation (2026-11-30)
+
+Column derives one/two/three-row placement; Group derives expanded widths and offers
+a caption launcher. SplitButton keeps a host action and separate native menu arrow.
+Gallery owns native preview buttons with horizontal overflow. Page compact priorities
+keep commands reachable in a narrow window; each trigger opens the same real group
+in a bounded modal panel. Close/Escape restore ownership and values. No duplicated
+control/command state or global event-dispatch replacement is introduced.
+
+[ADR-002](adr/002-ribbon-foundation.md) records source-level reuse decisions and
+why fltk-cell is not a layout dependency. Typelior reuses fltk-toolbar SVG rendering,
+CSS-aware native controls and a pinned MIT Fluent System Icons subset; these are
+host dependencies, not new ribbon dependencies. Modeless outside-click panel
+cancellation, key tips, richer previews and Office-complete accessibility remain
+future work. Native source/installed contracts and actual app captures qualify
+current Windows behavior; no other-platform parity is claimed.
