@@ -5,9 +5,11 @@
 #include <FL/Fl_Tabs.H>
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Menu_Button.H>
+#include <string>
 #include <vector>
 
 namespace fltk_ribbon {
+class Gallery;
 
 // goal: Stack native controls in one, two or three rows without pixel coordinates.
 // pre: GUI thread, heap controls; row spans must fit the column's remaining rows.
@@ -39,18 +41,58 @@ private:
     bool large_;
 };
 
-// goal: Present host-provided native preview buttons in a horizontal gallery.
+// goal: Draw a flat selectable preview tile with an independent caption below.
+// pre: GUI thread; host supplies illustrative preview text/font, not a document.
+// result: Copied caption/sample; native button keyboard/callback/value semantics.
+// internals: Separate sample/caption drawing; frame appears for hover/focus/selection.
+class GalleryItem : public Fl_Button {
+public:
+    GalleryItem(int x, int y, int width, int height, const char* caption);
+    // Copies text. Font size 1..96; invalid size leaves the previous preview intact.
+    void preview(const char* text, Fl_Font font, int size);
+    int handle(int event) override;
+protected:
+    void draw() override;
+private:
+    friend class Gallery;
+    std::string sample_ = "AaBbCc";
+    Fl_Font sample_font_ = FL_HELVETICA;
+    int sample_size_ = 18;
+    bool hovered_ = false;
+    bool pressing_ = false;
+    int before_press_ = 0;
+    Gallery* gallery_ = nullptr; // Borrowed owner; activation dismisses its popup.
+};
+
+// goal: Present host-provided native preview items in a horizontal gallery.
 // pre: GUI thread; heap buttons transfer; widths 32..512 logical pixels.
 // result: Native values/callbacks retained; overflow scrolls, focused items reveal.
-class Gallery : public Fl_Scroll {
+class Gallery : public Fl_Group {
 public:
     Gallery(int x, int y, int width, int height);
     void add_item(Fl_Button& item, int width);
     void layout();
+    // Expand the same items into a screen-bounded grid (1..8 preferred columns).
+    // GalleryItem activation closes; Escape/outside cancel without a callback.
+    // A scoped dispatcher chains/restores the host dispatcher; do not replace it
+    // or destroy/reparent managed objects while popup() is active. No nested galleries.
+    void popup(int columns = 5);
+    void reveal(const Fl_Widget& item);
+    Fl_Button& expander() noexcept { return *expander_; }
+    Fl_Scroll& scroll() noexcept { return *strip_; }
+    int xposition() const noexcept { return strip_->xposition(); }
     void resize(int x, int y, int width, int height) override;
     int handle(int event) override;
 private:
-    std::vector<Fl_Button*> items_;
+    friend class GalleryItem;
+    void dismiss();
+    struct Item { Fl_Button* widget; int width; };
+    std::vector<Item> items_;
+    Fl_Scroll* strip_;
+    Fl_Button* previous_;
+    Fl_Button* next_;
+    Fl_Button* expander_;
+    Fl_Window* popup_ = nullptr;
 };
 
 // goal: Group ordinary host controls above one caption in a ribbon page.

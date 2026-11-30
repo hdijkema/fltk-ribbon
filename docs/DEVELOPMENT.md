@@ -58,3 +58,15 @@ font-panel captures plus the production PDF were inspected. Tests use synthetic
 isolated state. See [ADR-002](adr/002-ribbon-foundation.md) for component selection
 and the deliberate first modal-panel limit. The host supplies SVG/CSS; fltk-cell's
 data-cell drawers/editors do not replace ribbon widget composition.
+
+## Flat preview gallery, version 0.2
+
+[gallery_item.cpp](../src/gallery_item.cpp) and
+[design](../src/gallery_item.cpp.design.md) own flat sample/caption painting and
+native activation. [gallery_popup.cpp](../src/gallery_popup.cpp) and
+[design](../src/gallery_popup.cpp.design.md) own grid geometry, same-item lifetime,
+keyboard navigation and scoped outside cancellation. [ADR-003](adr/003-preview-gallery.md)
+records reuse and the necessary 0.2 API/base change. Gallery composes its viewport;
+static consumers rebuild and request 0.2. The source and independently installed
+contracts qualify the grid, including dispatch restoration and nested compact
+panels. The older group panels retain their distinct Close/Escape behavior.

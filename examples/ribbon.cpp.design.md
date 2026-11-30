@@ -14,3 +14,9 @@ collapse Styles, Font and Clipboard as width shrinks. Explicit callbacks remain
 host policy; example font/style names do not configure a document. The ribbon is
 the resize target; tests qualify library contracts independently of interactive
 message dialogs in this manual example.
+
+## Flat preview tiles
+
+The standalone gallery uses GalleryItem with a copied caption and illustrative
+AaBbCc typography. Its fixed right arrows page or expand the same items in a grid.
+Native callbacks/state remain host policy; there is no document engine dependency.

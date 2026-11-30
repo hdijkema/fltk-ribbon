@@ -37,8 +37,8 @@ int main() {
     auto* gallery = new fltk_ribbon::Gallery(0, 0, 300, 76);
     style_column.add_control(*gallery, 3);
     for (auto* caption : {"Normal", "Heading 1", "Heading 2", "Title"}) {
-        auto* item = new Fl_Button(0, 0, 1, 1, caption);
-        item->type(FL_TOGGLE_BUTTON);
+        auto* item = new fltk_ribbon::GalleryItem(0, 0, 1, 1, caption);
+        item->preview("AaBbCc", FL_HELVETICA, 18);
         gallery->add_item(*item, 90);
     }
     ribbon->add_page("&Insert").add_group("Objects", 180);

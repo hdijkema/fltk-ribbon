@@ -90,3 +90,14 @@ host dependencies, not new ribbon dependencies. Modeless outside-click panel
 cancellation, key tips, richer previews and Office-complete accessibility remain
 future work. Native source/installed contracts and actual app captures qualify
 current Windows behavior; no other-platform parity is claimed.
+
+## Flat previews and expanded gallery (2026-11-30)
+
+Gallery now composes a scroll strip and stationary previous/next/expand arrows.
+GalleryItem retains native activation but paints independent formatted sample and
+caption regions, with flat hover/selection frames. The same items move into a
+screen-bounded grid when expanded. Keyboard focus movement is not a command;
+Enter/Space activates, Escape/outside click dismisses without a command. A scoped
+pre-dispatch adapter preserves native focus while providing outside dismissal and
+chains/restores the host. See [ADR-003](adr/003-preview-gallery.md) for contracts,
+source inspection, 0.2 migration and explicit limitations.

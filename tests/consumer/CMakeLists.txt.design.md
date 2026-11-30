@@ -5,3 +5,10 @@ only the exported target and compiles the same public-API/native contracts. This
 detects missing installed headers, target visibility and transitive FLTK linkage.
 It requires explicit FLTK/ribbon prefixes and a display, with a bounded timeout.
 It does not compile ribbon implementation sources or consume another editor.
+
+## Version 0.2
+
+find_package requests 0.2 for the composed Gallery API, rejecting an old 0.1 SDK.
+The same expanded native contracts link solely against installed headers/archive.
+They now exercise preview items, expanded-grid cancellation/activation and dispatch
+restoration, including a grid inside a compact panel.

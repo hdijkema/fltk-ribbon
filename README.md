@@ -21,3 +21,11 @@ Panel outside-click dismissal is not yet implemented. See the
 [foundation decision](docs/adr/002-ribbon-foundation.md).
 Key-tip overlays, screen-reader qualification and complete Office controls remain
 later work. Windows/MSVC Release source and installed contracts pass 1/1 each.
+
+## Preview gallery 0.2
+
+Style-like choices can use flat GalleryItem sample/caption tiles and one expanding
+grid, with fixed paging arrows. Enter/Space activates; Escape/outside click cancels.
+[API 0.2](API.md) describes the composed viewport and required consumer rebuild;
+[ADR-003](docs/adr/003-preview-gallery.md) records native reuse and scope. These
+gallery-grid rules do not yet change the older compact-group panel dismissal.

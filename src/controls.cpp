@@ -1,10 +1,29 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #include <fltk_ribbon/ribbon.h>
 #include <FL/Fl.H>
+#include <FL/fl_draw.H>
 #include <algorithm>
 #include <stdexcept>
 
 namespace fltk_ribbon {
+namespace {
+// Native button behavior with a clear drawn indicator, independent of label fonts.
+class GalleryArrow : public Fl_Button {
+public:
+    explicit GalleryArrow(int direction) : Fl_Button(0, 0, 1, 1), direction_(direction) {}
+protected:
+    void draw() override {
+        Fl_Button::draw();
+        fl_color(active_r() ? labelcolor() : fl_inactive(labelcolor()));
+        const int mx = x() + w() / 2, my = y() + h() / 2;
+        if (direction_ == 0) fl_polygon(mx - 3, my + 2, mx + 3, my + 2, mx, my - 2);
+        else fl_polygon(mx - 3, my - 2, mx + 3, my - 2, mx, my + 2);
+        if (direction_ == 2) fl_line(mx - 3, my + 5, mx + 3, my + 5);
+    }
+private:
+    int direction_;
+};
+}
 // The fixed band divides into equal rows; host controls retain native sizing.
 Column::Column(int x, int y, int width, int rows) : Fl_Group(x, y, width, 76), rows_(rows) {
     if (rows < 1 || rows > 3) throw std::invalid_argument("Ribbon column needs 1..3 rows");
@@ -57,51 +76,89 @@ int SplitButton::handle(int event) {
     return Fl_Group::handle(event);
 }
 
-// Native scrollbars and focus traversal avoid a second gallery input model.
-Gallery::Gallery(int x, int y, int width, int height) : Fl_Scroll(x, y, width, height) {
-    type(Fl_Scroll::HORIZONTAL);
-    box(FL_DOWN_BOX);
+// Keep the expander outside the scrolling strip, so it remains visible on overflow.
+Gallery::Gallery(int x, int y, int width, int height) : Fl_Group(x, y, width, height) {
+    resizable(nullptr);
+    box(FL_FLAT_BOX);
+    strip_ = new Fl_Scroll(x, y, std::max(1, width - 22), height);
+    strip_->type(0); // Native clipping/scroll_to, with gallery arrows instead of bars.
+    strip_->box(FL_FLAT_BOX);
+    strip_->end();
+    previous_ = new GalleryArrow(0);
+    previous_->tooltip("Previous gallery items");
+    previous_->callback([](Fl_Widget*, void* context) {
+        auto& gallery = *static_cast<Gallery*>(context);
+        gallery.strip_->scroll_to(std::max(0, gallery.xposition() - gallery.strip_->w()), 0);
+        gallery.layout();
+    }, this);
+    next_ = new GalleryArrow(1);
+    next_->tooltip("Next gallery items");
+    next_->callback([](Fl_Widget*, void* context) {
+        auto& gallery = *static_cast<Gallery*>(context);
+        gallery.strip_->scroll_to(gallery.xposition() + gallery.strip_->w(), 0);
+        gallery.layout();
+    }, this);
+    expander_ = new GalleryArrow(2);
+    expander_->tooltip("More gallery items");
+    expander_->callback([](Fl_Widget*, void* context) { static_cast<Gallery*>(context)->popup(); }, this);
     end();
+    resize(x, y, width, height);
 }
 
-// Buttons remain ordinary owned children, including application preview labels.
+// Preserve each authored item width separately from temporary popup-grid geometry.
 void Gallery::add_item(Fl_Button& item, int width) {
-    if (width < 32 || width > 512 || item.contains(this)) throw std::invalid_argument("Invalid ribbon gallery item");
-    Fl_Group::add(item);
-    item.resize(0, 0, width, 1);
-    items_.push_back(&item);
+    if (width < 32 || width > 512 || item.contains(this) || strip_->contains(&item))
+        throw std::invalid_argument("Invalid ribbon gallery item");
+    items_.push_back({&item, width});
+    strip_->add(item);
+    if (auto* preview = dynamic_cast<GalleryItem*>(&item)) preview->gallery_ = this;
     layout();
 }
 
-// Reserve scrollbar height even when hidden so previews do not jump on resize.
+// Popup items have a different owner
+// and must not move when a host status/theme refresh lays out the original ribbon.
 void Gallery::layout() {
+    for (auto* arrow : {previous_, next_, expander_}) { arrow->color(color()); arrow->labelcolor(labelcolor()); }
+    if (popup_) return;
     int total = 4;
-    for (auto* item : items_) total += item->w() + 3;
-    const int offset = std::clamp(xposition(), 0, std::max(0, total - w()));
-    scroll_to(offset, 0);
-    int left = x() + 3 - offset;
-    for (auto* item : items_) {
-        item->resize(left, y() + 3, item->w(), std::max(1, h() - Fl::scrollbar_size() - 6));
-        left += item->w() + 3;
+    for (const auto& item : items_) total += item.width + 3;
+    const int offset = std::clamp(strip_->xposition(), 0, std::max(0, total - strip_->w()));
+    strip_->scroll_to(offset, 0);
+    int left = strip_->x() + 3 - offset;
+    for (const auto& item : items_) {
+        item.widget->resize(left, strip_->y() + 3, item.width, std::max(1, strip_->h() - 6));
+        left += item.width + 3;
     }
-    redraw();
+    if (offset > 0) previous_->activate(); else previous_->deactivate();
+    if (offset < total - strip_->w()) next_->activate(); else next_->deactivate();
+    strip_->redraw();
 }
 
 void Gallery::resize(int x, int y, int width, int height) {
-    Fl_Scroll::resize(x, y, width, height);
+    Fl_Widget::resize(x, y, width, height);
+    strip_->resize(x, y, std::max(1, width - 22), height);
+    const int step = height / 3;
+    previous_->resize(x + width - 20, y, 20, step);
+    next_->resize(x + width - 20, y + step, 20, step);
+    expander_->resize(x + width - 20, y + step * 2, 20, height - step * 2);
     layout();
 }
 
-// Native Tab traversal remains authoritative; reveal the newly focused preview.
+// Host selection and native focus share one reveal path, with no synthetic action.
+void Gallery::reveal(const Fl_Widget& item) {
+    const auto found = std::find_if(items_.begin(), items_.end(), [&](const Item& entry) { return entry.widget == &item; });
+    if (found == items_.end()) throw std::invalid_argument("Item does not belong to this gallery");
+    if (popup_) return;
+    int offset = strip_->xposition();
+    if (item.x() < strip_->x() + 3) offset -= strip_->x() + 3 - item.x();
+    else if (item.x() + item.w() > strip_->x() + strip_->w() - 3) offset += item.x() + item.w() - strip_->x() - strip_->w() + 3;
+    if (offset != strip_->xposition()) { strip_->scroll_to(std::max(0, offset), 0); layout(); }
+}
+
+// Native Tab traversal remains authoritative; only focused item visibility is new.
 int Gallery::handle(int event) {
-    const int handled = Fl_Scroll::handle(event);
-    auto* focused = Fl::focus();
-    if (focused && contains(focused)) {
-        int offset = xposition();
-        if (focused->x() < x() + 3) offset -= x() + 3 - focused->x();
-        if (focused->x() + focused->w() > x() + w() - 3) offset += focused->x() + focused->w() - x() - w() + 3;
-        if (offset != xposition()) { scroll_to(std::max(0, offset), 0); layout(); }
-    }
+    const int handled = Fl_Group::handle(event);
+    for (const auto& item : items_) if (item.widget == Fl::focus()) { reveal(*item.widget); break; }
     return handled;
 }
 } // namespace fltk_ribbon

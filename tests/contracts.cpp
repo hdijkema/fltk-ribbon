@@ -59,6 +59,60 @@ void escape_panel(void* context) {
     Fl::handle(FL_SHORTCUT, panel);
     Fl::e_keysym = old;
 }
+
+Fl_Event_Dispatch delegated = nullptr;
+int forwarded = 0;
+int host_dispatch(int event, Fl_Window* window) {
+    ++forwarded;
+    return delegated ? delegated(event, window) : Fl::handle_(event, window);
+}
+struct GalleryProbe { Fl_Window* host; Fl_Button* item; int mode; bool observed = false; };
+// Exercise real popup ownership, focus-only navigation, cancellation and activation.
+void inspect_gallery(void* context) {
+    auto& probe = *static_cast<GalleryProbe*>(context);
+    auto* panel = Fl::modal();
+    if (!panel) return;
+    probe.observed = panel->contains(probe.item);
+    const int key = Fl::e_keysym, state = Fl::e_state;
+    Fl::e_state = 0;
+    if (probe.mode == 2) {
+        probe.item->take_focus(); Fl::e_keysym = FL_Enter;
+        probe.item->handle(FL_KEYDOWN);
+    } else if (probe.mode == 1) {
+        const int x = Fl::e_x_root, y = Fl::e_y_root;
+        Fl::e_x_root = panel->x_root() - 4; Fl::e_y_root = panel->y_root();
+        Fl::handle(FL_PUSH, probe.host);
+        Fl::e_x_root = x; Fl::e_y_root = y;
+    } else if (probe.mode == 3) {
+        const int x = Fl::e_x, y = Fl::e_y;
+        Fl::e_x = probe.item->x() + 2; Fl::e_y = probe.item->y() + 2;
+        probe.item->handle(FL_PUSH);
+        bool escaped = false; escape_panel(&escaped);
+        Fl::e_x = x; Fl::e_y = y;
+        probe.observed = probe.observed && escaped && !probe.item->value();
+    } else {
+        auto* first_focus = Fl::focus();
+        Fl::e_keysym = FL_Down; Fl::handle(FL_KEYDOWN, panel);
+        probe.observed = probe.observed && Fl::focus() != first_focus;
+        bool escaped = false; escape_panel(&escaped);
+        probe.observed = probe.observed && escaped;
+    }
+    Fl::e_keysym = key; Fl::e_state = state;
+}
+
+struct NestedProbe { Gallery* gallery; Fl_Button* item; Fl_Window* host; bool observed = false; };
+// A compact group can contain a gallery; dismissing its grid must retain the panel.
+void inspect_nested_gallery(void* context) {
+    auto& probe = *static_cast<NestedProbe*>(context);
+    auto* outer = Fl::modal();
+    if (!outer) return;
+    GalleryProbe inner{probe.host, probe.item, 1};
+    Fl::add_timeout(.02, inspect_gallery, &inner);
+    probe.gallery->popup(3);
+    Fl::remove_timeout(inspect_gallery, &inner);
+    probe.observed = inner.observed && Fl::modal() == outer && outer->shown();
+    outer->do_callback();
+}
 }
 
 // Native construction, overflow, context ownership and focus require a display.
@@ -157,8 +211,9 @@ int main() {
             column.add_control(*gallery, 3);
             Fl_Button* final = nullptr;
             for (int i = 0; i < 5; ++i) {
-                final = new Fl_Button(0, 0, 1, 1);
-                final->copy_label(("Style " + std::to_string(i)).c_str());
+                auto* item = new GalleryItem(0, 0, 1, 1, ("Style " + std::to_string(i)).c_str());
+                item->preview("AaBbCc", FL_HELVETICA, 18);
+                final = item;
                 gallery->add_item(*final, 88);
             }
             window.end(); window.show(); ribbon->layout(); Fl::check();
@@ -192,6 +247,26 @@ int main() {
             ribbon->resize(0, 0, 900, 166); Fl::check();
             require(!page.compact(commands) && commands.visible() && action->w() == 72 && split->h() == 76,
                 "Expanding failed to restore layout/state");
+            int selected = 0;
+            final->callback([](Fl_Widget*, void* context) { ++*static_cast<int*>(context); }, &selected);
+            delegated = Fl::event_dispatch(); Fl::event_dispatch(host_dispatch);
+            for (int mode : {0, 1, 3, 2}) {
+                GalleryProbe probe{&window, final, mode};
+                Fl::add_timeout(.02, inspect_gallery, &probe);
+                gallery->popup(3);
+                Fl::remove_timeout(inspect_gallery, &probe);
+                require(probe.observed && final->parent() == &gallery->scroll() && final->w() == 88 &&
+                    Fl::event_dispatch() == host_dispatch, "Gallery popup lost controls, geometry or host dispatcher");
+                require(selected == (mode == 2 ? 1 : 0), "Gallery cancel applied an item or Enter failed to activate it");
+            }
+            Fl::event_dispatch(delegated);
+            require(forwarded > 0 && final->value(), "Gallery dispatcher did not chain host or retain selected item");
+            ribbon->resize(0, 0, 360, 166); Fl::check();
+            NestedProbe nested{gallery, final, &window};
+            Fl::add_timeout(.02, inspect_nested_gallery, &nested);
+            page.open(styles);
+            Fl::remove_timeout(inspect_nested_gallery, &nested);
+            require(nested.observed && selected == 1 && final->parent() == &gallery->scroll(), "Nested gallery dismissal lost outer panel or authored a selection");
             window.hide();
         }
         require(deaths == 2, "Flyout controls were leaked or destroyed twice");

@@ -13,13 +13,16 @@ Alt+Down opens the native menu; Space on its arrow uses native FLTK handling.
 Cancellation, submenu grabs, labels and item callbacks follow Fl_Menu_Button. The
 host supplies menu translations, image ownership, enablement and action state.
 
-Gallery is a horizontal Fl_Scroll of host-owned preview buttons transferred into
-FLTK ownership. It retains item widths, reserves native scrollbar height, clamps
-stale offsets after widening and reveals focused items after native events. Preview
-fonts, captions, selected values and exclusive selection are host policy. Direct
-programmatic focus may need a subsequent handle/layout/reveal interaction.
+Gallery now composes a native Fl_Scroll strip and a fixed right-hand stack of
+previous/next/expand buttons. This keeps the arrows stationary while items move.
+Native scrolling/clipping uses no scrollbar chrome; the arrow callbacks move the
+strip and layout clamps offsets/enables only available directions. Each item width
+is stored independently from temporary popup geometry. reveal serves native focus
+and host selection without invoking commands. GalleryItem is the optional flat
+sample/caption tile; legacy Fl_Button items remain accepted. popup/grid lifetime
+and dismissal live in gallery_popup.cpp, sample drawing in gallery_item.cpp.
 
-Everything runs on the GUI thread. No SVG decoder, CSS, engine, threads or storage
-is required. Source and installed contracts exercise actual callbacks, menu Escape,
-column capacity, gallery overflow and retained values. This is not a virtualized
-font list, a document-style model or an accessibility/key-tip implementation.
+All operations are GUI-thread only. There is no SVG/CSS/document dependency. Source
+and installed contracts cover native callbacks, capacity, menu/grid cancellation,
+overflow, expansion and retained values. This is not a document style registry,
+virtualized font list or canonical font-preview renderer.

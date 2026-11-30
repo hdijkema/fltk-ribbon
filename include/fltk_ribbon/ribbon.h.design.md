@@ -43,3 +43,22 @@ Typelior light/dark/narrow/panel captures qualify this slice. Office visual pari
 key tips, virtualized font galleries, full accessibility and other platforms remain
 open. See API.md for a consumer example and docs/adr/002-ribbon-foundation.md for
 reuse decisions, including why fltk-cell is not a layout dependency.
+
+## Version 0.2 preview gallery
+
+GalleryItem adds copied sample text with an independent font/size and small caption.
+It paints flat preview tiles and uses native focus/selected/callback semantics;
+Enter/Space activate and dismiss a grid, while hover paints only. Gallery now
+composes a scroll strip and fixed paging/expand arrows as an Fl_Group. This public
+base change is deliberate: rebuild static consumers and use scroll()/xposition()
+for explicit native viewport access. The package minor version is 0.2.0; installed
+consumers request 0.2 so an old 0.1 SDK cannot be mistaken for the updated API.
+
+popup(columns=5) shows the same items in a bounded grid, with original widths/owner
+restored afterward. Escape/outside click/focus loss dismiss without a synthetic
+activation. Native grid arrows move focus only. popup is synchronous, GUI-thread,
+non-nested, and requires owners/items alive. A scoped event-dispatch adapter chains
+and restores the host; the host must not replace its dispatcher during the popup.
+Native submenu grabs/nested modals are preserved. These grid rules are distinct
+from the older compact-group panel, which still uses Close/Escape without outside
+click dismissal. reveal(item) supports host-selected visibility. See ADR-003.

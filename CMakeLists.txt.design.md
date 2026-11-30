@@ -19,3 +19,11 @@ The same static target now compiles ribbon.cpp (Group/Ribbon), page.cpp (respons
 Page/panel) and controls.cpp (Column/SplitButton/Gallery). All public types remain
 in the installed ribbon.h and require no new link dependency. The independent
 consumer compiles the expanded contracts against the installed archive/header.
+
+## Preview gallery version boundary
+
+The target adds gallery_item.cpp (flat native preview tiles) and gallery_popup.cpp
+(grid/lifetime/scoped outside dismissal). Gallery now derives from Fl_Group and
+lends its internal scroll explicitly. Version 0.2.0 records this necessary public
+base/layout change; installed consumers request 0.2 and are rebuilt. No required
+dependency, C++ standard, download, license or document API change is introduced.

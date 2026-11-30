@@ -1,4 +1,4 @@
-# fltk-ribbon 0.1 API
+# fltk-ribbon 0.2 API
 
 Header: `<fltk_ribbon/ribbon.h>`. Target: `fltk-ribbon::fltk-ribbon`.
 Requires C++17 and FLTK 1.4.5; no CSS, SVG decoder or document engine.
@@ -32,10 +32,39 @@ arrow/Alt+Down opens the native Fl_Menu_Button. Large arrows are below the actio
 small arrows beside it (`large=false`). Use `action()`/`menu()` for native state,
 translation and item callbacks. Menu Escape/outside dismissal follows native FLTK.
 
-Gallery is a horizontal native scroll of host preview buttons: create one, place
-it in a column and call `add_item(button,width)` (32..512). Hosts supply caption,
-font/image, checked state and exclusive-selection policy. The gallery reveals
-focused previews after native events and clamps offsets on widening.
+Gallery is a strip of preview tiles with fixed previous/next/expand arrows. Use
+GalleryItem for a flat sample and a separate caption:
+
+```cpp
+auto& styles = home.add_group("Styles");
+auto& column = styles.add_column(300);
+auto* gallery = new fltk_ribbon::Gallery(0, 0, 300, 76);
+column.add_control(*gallery, 3);
+auto* item = new fltk_ribbon::GalleryItem(0, 0, 1, 1, "Heading 1");
+item->preview("AaBbCc", FL_HELVETICA_BOLD, 20);
+item->callback(host_apply_style, host_context);
+gallery->add_item(*item, 88);
+```
+
+The caption/sample are copied. Caption uses ordinary label font/size; sample uses
+the specified valid native font and size 1..96. Hosts supply actual selection via
+value(), theme colors, translation and commands. Hover/focus/selected add a flat
+frame; there is no raised command-button painting. These are illustrative samples,
+not a built-in document style/shaping model. Legacy Fl_Button items remain accepted.
+
+expander() lends the native expand button for tooltip/translation. popup(columns=5)
+opens the same items in a bounded grid (preferred columns 1..8). Arrow navigation
+moves focus; Enter/Space on GalleryItem activate and close. Escape, outside click
+or native focus loss dismiss without a command. The grid preserves original strip
+widths/parenting and may scroll vertically. reveal(item) exposes host-selected items
+without invoking them. scroll()/xposition() lend explicit native viewport access.
+
+The grid runs synchronously on the GUI thread. Keep owners/items alive and do not
+reparent/delete them or replace the host event dispatcher during popup(). A scoped
+adapter chains/restores it for outside dismissal, bypassing native grabs/nested
+modals; only one gallery grid can open at a time. It works inside compact group
+panels without dismissing the outer panel. Gallery now derives from Fl_Group rather
+than Fl_Scroll: rebuild static consumers and request version 0.2.0.
 
 `collapse_priority(n)` opts a group into compaction; higher nonnegative priorities
 collapse first, rightmost on ties. Negative (default) keeps manual groups unchanged.
@@ -67,3 +96,7 @@ See [architecture](docs/ARCHITECTURE.md), [source modules/build](docs/DEVELOPMEN
 and [foundation decision](docs/adr/002-ribbon-foundation.md). Windows source/installed
 contracts are qualified; full Office appearance, key tips, screen-reader support,
 virtualized galleries and other platforms remain open.
+
+See [ADR-003](docs/adr/003-preview-gallery.md) for native source inspection and the
+preview/grid API decision. Gallery-grid outside dismissal does not change the
+older compact-group panels, which still require Close/Escape.

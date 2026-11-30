@@ -27,3 +27,17 @@ A timed panel action checks that the real group/action live under the modal wind
 then dismisses it; another opening exercises native Escape with no command. Reopening/
 widening preserves native choice/toggle values and exactly-once destruction. Event
 globals/timers are restored. The same contract runs from an installed consumer.
+
+## Expanded preview grid
+
+Overflow items now instantiate GalleryItem and retain native focus/callback behavior.
+Timed probes run a real grid: Down moves focus without a command; Escape and a
+synthetic outside native event cancel; Enter on the last item invokes exactly once.
+The host's non-null event dispatcher is chained and restored, original item widths
+and strip parenting survive, and a nested grid dismissal retains its compact-group
+panel. Event globals/timers are restored. This tests interaction contracts rather
+than duplicating the painter or asserting cosmetic pixels.
+
+Pending pointer selection is restored on hide/deactivation, and releasing outside
+a tile cancels its activation. A synthetic press followed by Escape verifies that
+no selected value or command remains after cancel.
