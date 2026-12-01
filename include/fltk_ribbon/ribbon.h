@@ -43,6 +43,8 @@ private:
 // result: Main click invokes only the action; arrow/Alt+Down opens Fl_Menu_Button.
 // internals: No callback forwarding or command model; the two children own their
 //            callbacks. large puts the arrow below, small beside the action.
+//            A specialized menu handles Alt+Down first; ordinary menus fall back
+//            to their native popup. This supports reusable palette controls.
 class SplitButton : public Fl_Group {
 public:
     SplitButton(Fl_Button& action, bool large = true);

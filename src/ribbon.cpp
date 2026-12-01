@@ -3,6 +3,7 @@
 #include <FL/Fl.H>
 #include <FL/fl_draw.H>
 #include <algorithm>
+#include <cmath>
 #include <stdexcept>
 
 namespace fltk_ribbon {
@@ -54,9 +55,13 @@ void Group::draw() {
     if (!full) return;
     fl_color(fl_color_average(labelcolor(), color(), .3f));
     fl_line(x() + w() - 1, y() + 4, x() + w() - 1, y() + h() - 6);
-    // Section captions are 80% of the former size, still derived from host CSS.
-    fl_color(labelcolor()); fl_font(labelfont(), std::max(8,(std::max(10,labelsize()-2)*4+2)/5));
-    if (label()) fl_draw(label(), x() + 4, y() + h() - 24, w() - 8, 20, FL_ALIGN_CENTER | FL_ALIGN_INSIDE);
+    // The text baseline meets the launcher's bottom stroke, at 90% caption size.
+    fl_color(labelcolor()); fl_font(labelfont(), std::max(8,(std::max(10,labelsize()-2)*9+5)/10));
+    if (label()) {
+        fl_push_clip(x()+4,y()+h()-22,w()-8,21);
+        fl_draw(label(),static_cast<int>(std::lround(x()+(w()-fl_width(label()))/2)),y()+h()-9);
+        fl_pop_clip();
+    }
 }
 
 // Native tabs retain their own mnemonics, keyboard dispatch and overflow menu.

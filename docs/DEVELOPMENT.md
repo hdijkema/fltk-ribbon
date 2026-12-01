@@ -107,3 +107,7 @@ Native split-menu styling is supplied by the host through the two-control
 constructor. Do not clone menu items/callbacks or add a CSS dependency here.
 Group draws its caption once inside the fixed caption band; parent outside-label
 painting must stay disabled. Existing compact/overflow ownership remains unchanged.
+
+Caption refinement 0.3.2 uses a 90% size and explicit bottom-stroke baseline. Avoid
+changing document/editor geometry for this caption-only adjustment. Alt+Down tests
+also cover a specialized menu handler, preserving native fallback for regular menus.

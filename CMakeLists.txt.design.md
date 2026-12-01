@@ -39,3 +39,6 @@ need shorter controls; source and installed consumers rebuild together.
 
 Current dropdown-composition update requires 0.3.1. Source and installed
 consumers retain native FLTK controls and independently verify the updated package.
+
+Current version 0.3.2 supplies the revised caption and specialized menu dispatch.
+Source and installed contract targets qualify native fallback and subtype dispatch.

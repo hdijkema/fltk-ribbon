@@ -63,3 +63,10 @@ caption ink at the page edge and avoids a launcher-dependent horizontal offset.
 Group follows native child-damage handling: a child-only update does not clear the
 whole section background or repaint its caption. Unchanged neighboring controls
 therefore remain visible during menu/button hover and input refresh.
+
+## Caption baseline, 0.3.2
+
+Section text uses 90% of the former derived size (rounded, minimum 8). Its explicit
+baseline is group bottom minus 9, matching the DialogLauncher glyph's lower stroke.
+Clipping confines the centered text to its caption band. Group/column/header heights
+remain 88/64/30 and expanded height 130. This supersedes the earlier 80% refinement.

@@ -49,3 +49,8 @@ The original SplitButton constructor delegates to an overload taking the host's
 actual Fl_Menu_Button. Both controls transfer to the split group; existing values,
 callbacks and theme wrappers survive. The ribbon supplies no CSS dependency or
 replacement popup. Ownership/cancel tests use a supplied native menu explicitly.
+
+Alt+Down first dispatches to the supplied menu's virtual handle; a specialized
+chooser can open its palette without a native menu-item list. If unhandled, the
+ordinary Fl_Menu_Button popup remains the fallback. No dependency on colorchooser
+or document engines is introduced. Native contracts exercise both paths.

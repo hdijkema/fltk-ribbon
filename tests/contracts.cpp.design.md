@@ -74,3 +74,7 @@ assertions cover the public placement contract, not cosmetic pixel formulas.
 The split fixture now transfers a supplied native menu, verifies that its identity,
 parent and flat box survive, and exercises the same real menu cancellation and
 independent action callback as before. Default composition remains used by examples.
+
+A specialized native-menu subtype receives Alt+Down through SplitButton::handle
+without an item-list popup. Existing native split cancellation still qualifies the
+fallback. Caption baseline/size are visually reviewed in actual host captures.

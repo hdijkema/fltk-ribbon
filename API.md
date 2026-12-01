@@ -143,3 +143,11 @@ heap controls to the group. Their own callbacks, theme subclasses, items and val
 are retained. The existing action/large constructor remains available and creates
 an ordinary native menu. Ribbon depends only on FLTK; hosts may supply CSS wrappers.
 Section captions have one centered owner rather than a second outside group label.
+
+## Caption baseline and specialized menus (0.3.2)
+
+Section captions now use 90% of their previous derived size, superseding 80%.
+The baseline meets the DialogLauncher glyph's lower stroke; geometry remains fixed.
+SplitButton offers Alt+Down to the supplied menu's virtual handle first, falling
+back to the ordinary native popup when unhandled. A specialized chooser may retain
+native arrow painting with different popup content, without a ribbon dependency.

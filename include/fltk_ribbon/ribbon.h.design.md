@@ -102,3 +102,7 @@ or callback forwarding. This permits a CSS-wrapped Fl_Menu_Button while the ribb
 stays independent of CSS. The original constructor still supplies a native menu.
 Group captions are centered across their group and marked inside so FLTK parents
 do not also paint them as outside labels. Header geometry documents 64/88/130.
+
+Version 0.3.2 keeps all signatures and 64/88/130 geometry. Captions use 90% size
+and a baseline matching the launcher's bottom stroke. Specialized menu subtypes
+receive Alt+Down before native fallback, permitting independent palette components.

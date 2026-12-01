@@ -23,3 +23,6 @@ against matching installed headers/archive.
 
 Current dropdown-composition update requires 0.3.1. Source and installed
 consumers retain native FLTK controls and independently verify the updated package.
+
+The consumer now requires 0.3.2 so specialized Alt+Down dispatch and caption policy
+are consistent with source builds. The same actual native contract source is linked.

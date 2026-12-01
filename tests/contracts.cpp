@@ -20,6 +20,15 @@ struct LifetimeButton : Fl_Button {
     explicit LifetimeButton(int& count) : Fl_Button(0, 0, 1, 1), deaths(count) {}
     ~LifetimeButton() override { ++deaths; }
 };
+// Model a specialized native-menu subtype without constructing a document host.
+struct SpecializedMenu : Fl_Menu_Button {
+    int calls = 0;
+    SpecializedMenu() : Fl_Menu_Button(0,0,20,28) {}
+    int handle(int event) override {
+        if (event == FL_KEYDOWN && Fl::event_key() == FL_Down && Fl::event_state(FL_ALT)) { ++calls; return 1; }
+        return Fl_Menu_Button::handle(event);
+    }
+};
 // Exercise FLTK's own tab keyboard path, restoring event globals afterward.
 void right(Fl_Tabs& tabs) {
     const auto old_key = Fl::e_keysym, old_state = Fl::e_state;
@@ -283,6 +292,17 @@ int main() {
             window.hide();
         }
         require(deaths == 2, "Flyout controls were leaked or destroyed twice");
+        {
+            Fl_Double_Window host(160,80);
+            auto* action = new Fl_Button(0,0,40,28);
+            auto* menu = new SpecializedMenu;
+            auto* split = new SplitButton(*action,*menu,false); split->resize(12,12,80,28);
+            host.end();
+            const int old_key = Fl::e_keysym, old_state = Fl::e_state;
+            Fl::e_keysym = FL_Down; Fl::e_state = FL_ALT;
+            require(split->handle(FL_KEYDOWN) == 1 && menu->calls == 1,"Split did not delegate to a specialized chooser menu");
+            Fl::e_keysym = old_key; Fl::e_state = old_state;
+        }
         std::cout << "PASS native ribbon parenting, callbacks, keyboard tabs, contextual pages, overflow and collapse\n";
         return 0;
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }
