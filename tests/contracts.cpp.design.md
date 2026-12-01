@@ -56,3 +56,11 @@ This removes 16 unused bottom pixels in the ordinary layout while preserving
 caption/scrollbar clearance for overflow. Native contracts check both widths and
 collapse/expand. Source/installed ribbon tests pass 1/1; Typelior suites 13/13 each.
 No document model/layout/recovery data changes.
+
+## Dialog launcher contract
+
+The fixture instantiates the public DialogLauncher, installs it in a group's
+caption corner and verifies native ownership/16-pixel placement and one callback.
+The independently installed build proves the new public symbol links. Glyph and
+section-caption appearance are reviewed in actual light/dark Typelior captures;
+tests do not duplicate the cosmetic drawing formula.

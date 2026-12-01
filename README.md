@@ -29,3 +29,8 @@ grid, with fixed paging arrows. Enter/Space activates; Escape/outside click canc
 [API 0.2](API.md) describes the composed viewport and required consumer rebuild;
 [ADR-003](docs/adr/003-preview-gallery.md) records native reuse and scope. These
 gallery-grid rules do not yet change the older compact-group panel dismissal.
+
+Version 0.2.1 adds a reusable DialogLauncher for consistent caption-corner settings
+actions and smaller section captions. It retains native/CSS host properties with
+no font-glyph, SVG or CSS dependency. See [API](API.md) and
+[decision](docs/adr/004-dialog-launcher-and-caption-hierarchy.md).

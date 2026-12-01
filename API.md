@@ -105,3 +105,22 @@ older compact-group panels, which still require Close/Escape.
 Ribbon::layout fits height and reports real geometry changes. This also applies
 to select(page) when its fitted height differs; no action is synthesized. Constructor
 height is an initial value. Call layout after construction/translation/theme edits.
+
+## DialogLauncher and section captions, 0.2.1
+
+```cpp
+auto* settings = new fltk_ribbon::DialogLauncher(0, 0, 16, 16, "Paragraph settings");
+settings->callback(host_paragraph_settings, host_context);
+paragraph.launcher(*settings); // After adding columns; group takes heap ownership.
+```
+
+This is a native Fl_Button with a font-independent corner/diagonal settings mark.
+The optional constructor text becomes a copied tooltip, not a painted label.
+Inherited callbacks, shortcuts, activation, colors and box properties remain native.
+The host opens and owns its dialog. CSS wrappers may style the base box; the ribbon
+has no CSS dependency. Hover/focus/press and inactive ink follow native properties.
+
+Group section captions now use approximately 80% of their previous derived size,
+rounded with an 8-pixel minimum. Host label size remains the input; action-button,
+tab and gallery-item text is unchanged. Existing launcher(Fl_Button&) remains valid.
+See [ADR-004](docs/adr/004-dialog-launcher-and-caption-hierarchy.md).

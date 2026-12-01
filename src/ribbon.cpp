@@ -51,7 +51,8 @@ void Group::draw() {
     draw_box(); draw_children();
     fl_color(fl_color_average(labelcolor(), color(), .3f));
     fl_line(x() + w() - 1, y() + 4, x() + w() - 1, y() + h() - 6);
-    fl_color(labelcolor()); fl_font(labelfont(), std::max(10, labelsize() - 2));
+    // Section captions are 80% of the former size, still derived from host CSS.
+    fl_color(labelcolor()); fl_font(labelfont(), std::max(8,(std::max(10,labelsize()-2)*4+2)/5));
     if (label()) fl_draw(label(), x() + 4, y() + h() - 24, w() - 30, 20, FL_ALIGN_CENTER | FL_ALIGN_INSIDE);
 }
 

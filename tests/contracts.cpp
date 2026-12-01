@@ -201,6 +201,12 @@ int main() {
             auto* choice = new Fl_Choice(0, 0, 1, 1);
             choice->add("One|Two"); choice->value(1);
             small.add_control(*choice);
+            int dialogs = 0;
+            auto* launcher = new DialogLauncher(0,0,16,16,"More settings");
+            launcher->callback([](Fl_Widget*,void* p) { ++*static_cast<int*>(p); },&dialogs);
+            commands.launcher(*launcher); launcher->do_callback();
+            require(dialogs == 1 && launcher->parent() == &commands && launcher->w() == 16 && launcher->h() == 16,
+                "Dialog launcher lost native callback or caption-corner ownership");
             auto* rejected = new Fl_Button(0, 0, 1, 1);
             rejects([&] { small.add_control(*rejected); });
             require(rejected->parent() == &window, "Full column changed rejected control ownership");

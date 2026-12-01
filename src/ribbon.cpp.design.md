@@ -38,3 +38,12 @@ This removes 16 unused bottom pixels in the ordinary layout while preserving
 caption/scrollbar clearance for overflow. Native contracts check both widths and
 collapse/expand. Source/installed ribbon tests pass 1/1; Typelior suites 13/13 each.
 No document model/layout/recovery data changes.
+
+## Caption hierarchy, 0.2.1
+
+Group::draw reduces its previous derived section-caption size to about 80%, with
+rounding and an 8-pixel minimum. The calculation still starts at the host's label
+size. Geometry, caption band, controls, tab labels and gallery text do not change.
+The companion DialogLauncher in controls.cpp gives optional caption-corner actions
+one consistent mark. Actual Typelior light/dark output is visually checked rather
+than locking this reversible typography choice into a formula-mirroring test.

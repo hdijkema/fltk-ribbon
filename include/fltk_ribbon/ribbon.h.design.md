@@ -77,3 +77,14 @@ This removes 16 unused bottom pixels in the ordinary layout while preserving
 caption/scrollbar clearance for overflow. Native contracts check both widths and
 collapse/expand. Source/installed ribbon tests pass 1/1; Typelior suites 13/13 each.
 No document model/layout/recovery data changes.
+
+## DialogLauncher, 0.2.1
+
+DialogLauncher is an ordinary Fl_Button with a small drawn corner/diagonal mark.
+The constructor's optional label becomes a copied tooltip; button text stays empty.
+Use inherited callback, shortcut, activation and theme properties on the GUI thread;
+Group::launcher takes its heap ownership after columns, as for any native button.
+The host decides which dialog to open. No modal behavior or document command is
+built in. CSS wrappers may style the native box without changing the icon.
+Group captions use 80% of the former derived font size, rounded with an 8-pixel
+minimum; button/tab/gallery text is unaffected.

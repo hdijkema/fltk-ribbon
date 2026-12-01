@@ -85,3 +85,13 @@ This removes 16 unused bottom pixels in the ordinary layout while preserving
 caption/scrollbar clearance for overflow. Native contracts check both widths and
 collapse/expand. Source/installed ribbon tests pass 1/1; Typelior suites 13/13 each.
 No document model/layout/recovery data changes.
+
+## Dialog launchers and section typography, 0.2.1
+
+[controls.cpp](../src/controls.cpp.design.md) owns the new public DialogLauncher;
+[ribbon.cpp](../src/ribbon.cpp.design.md) derives smaller section captions from
+host label size. Group ownership/layout and callbacks remain unchanged. The host
+wraps the native button with optional CSS and supplies the actual settings action.
+[ADR-004](adr/004-dialog-launcher-and-caption-hierarchy.md) records reuse and bounds.
+Windows/MSVC Release native and installed consumers pass 1/1 each. Typelior source/
+installed suites pass 17/17 each; actual light/dark captures verify marks/captions.

@@ -12,3 +12,6 @@ find_package requests 0.2 for the composed Gallery API, rejecting an old 0.1 SDK
 The same expanded native contracts link solely against installed headers/archive.
 They now exercise preview items, expanded-grid cancellation/activation and dispatch
 restoration, including a grid inside a compact panel.
+
+The installed consumer now requires 0.2.1 and instantiates DialogLauncher through
+the exported SDK. The shared contract checks parenting and callback execution.

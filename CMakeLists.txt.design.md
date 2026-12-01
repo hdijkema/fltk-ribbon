@@ -27,3 +27,7 @@ The target adds gallery_item.cpp (flat native preview tiles) and gallery_popup.c
 lends its internal scroll explicitly. Version 0.2.0 records this necessary public
 base/layout change; installed consumers request 0.2 and are rebuilt. No required
 dependency, C++ standard, download, license or document API change is introduced.
+
+Version 0.2.1 adds DialogLauncher to the installed public header/static archive
+and reduces section-caption typography. Rebuild consumers; FLTK is still the only
+required library. Independent consumers require 0.2.1 to prove the new symbol.

@@ -6,6 +6,35 @@
 #include <stdexcept>
 
 namespace fltk_ribbon {
+DialogLauncher::DialogLauncher(int x,int y,int width,int height,const char* label)
+    : Fl_Button(x,y,width,height) { box(FL_FLAT_BOX); if (label) copy_tooltip(label); }
+
+// Keep native keyboard/press semantics, with a quiet caption-corner affordance.
+int DialogLauncher::handle(int event) {
+    if (event == FL_ENTER) { hovered_ = true; redraw(); }
+    if (event == FL_LEAVE || event == FL_HIDE || event == FL_DEACTIVATE) { hovered_ = false; redraw(); }
+    const int handled = Fl_Button::handle(event);
+    return event == FL_ENTER || event == FL_LEAVE ? 1 : handled;
+}
+
+// A compact corner-and-diagonal mark identifies further settings independently
+// of label fonts/SVG loaders. Native/CSS boxes retain the host's active theme.
+void DialogLauncher::draw() {
+    Fl_Button::draw();
+    const bool hot = hovered_ || value() || Fl::focus() == this;
+    if (box() == FL_FLAT_BOX && hot && active_r()) {
+        fl_color(fl_color_average(selection_color(),color(),.15f)); fl_rectf(x(),y(),w(),h());
+        fl_color(fl_color_average(labelcolor(),color(),.35f)); fl_rect(x(),y(),w(),h());
+    }
+    fl_push_clip(x(),y(),w(),h());
+    fl_color(active_r() ? labelcolor() : fl_inactive(labelcolor()));
+    const int cx = x()+w()/2, cy = y()+h()/2;
+    fl_line(cx-4,cy+3,cx-4,cy-4,cx+3,cy-4);
+    fl_line(cx-2,cy-2,cx+4,cy+4);
+    fl_line(cx,cy+4,cx+4,cy+4,cx+4,cy);
+    if (Fl::focus() == this) draw_focus();
+    fl_pop_clip();
+}
 namespace {
 // Native button behavior with a clear drawn indicator, independent of label fonts.
 class GalleryArrow : public Fl_Button {

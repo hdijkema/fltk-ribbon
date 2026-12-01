@@ -11,6 +11,21 @@
 namespace fltk_ribbon {
 class Gallery;
 
+// goal: Identify further settings with one font-independent corner/diagonal glyph.
+// pre: GUI thread; parent ownership and callbacks follow ordinary Fl_Button rules.
+// result: The optional label is copied as a tooltip, not painted as button text.
+// internals: Native press/keyboard handling and theme box; only the mark is custom.
+// Hosts retain callbacks/tooltips/theme properties; CSS may style the base box.
+class DialogLauncher : public Fl_Button {
+public:
+    DialogLauncher(int x,int y,int width,int height,const char* label = nullptr);
+    int handle(int event) override;
+protected:
+    void draw() override;
+private:
+    bool hovered_ = false;
+};
+
 // goal: Stack native controls in one, two or three rows without pixel coordinates.
 // pre: GUI thread, heap controls; row spans must fit the column's remaining rows.
 // result: Parenting transfers only after validation. Callbacks/state are retained.

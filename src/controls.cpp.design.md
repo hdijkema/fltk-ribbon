@@ -26,3 +26,12 @@ All operations are GUI-thread only. There is no SVG/CSS/document dependency. Sou
 and installed contracts cover native callbacks, capacity, menu/grid cancellation,
 overflow, expansion and retained values. This is not a document style registry,
 virtualized font list or canonical font-preview renderer.
+
+## Consistent dialog launcher
+
+DialogLauncher delegates press/keyboard/callback handling and base-box painting to
+Fl_Button. It tracks hover for a quiet native flat-box highlight; a custom/CSS box
+retains its own hover/active styling. A clipped line mark draws an open corner and
+southeast arrow using active label ink or the native inactive color, independently
+of fonts, SVGs or Unicode glyphs. Native focus indication remains. The optional
+constructor text is a tooltip. The host owns the action and all dialog lifetime.
