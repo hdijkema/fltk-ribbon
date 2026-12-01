@@ -15,3 +15,8 @@ restoration, including a grid inside a compact panel.
 
 The installed consumer now requires 0.2.1 and instantiates DialogLauncher through
 the exported SDK. The shared contract checks parenting and callback execution.
+
+## Compact layout profile, 0.3
+
+Require 0.3.0 to qualify compact row geometry, captions and popup restoration
+against matching installed headers/archive.

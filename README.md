@@ -34,3 +34,7 @@ Version 0.2.1 adds a reusable DialogLauncher for consistent caption-corner setti
 actions and smaller section captions. It retains native/CSS host properties with
 no font-glyph, SVG or CSS dependency. See [API](API.md) and
 [decision](docs/adr/004-dialog-launcher-and-caption-hierarchy.md).
+
+Version 0.3 reduces content/group/expanded heights to 64/88/130 logical pixels.
+Manual controls and children of nonresizable native groups must fit the new band.
+Captions share a fixed baseline. See [API](API.md).

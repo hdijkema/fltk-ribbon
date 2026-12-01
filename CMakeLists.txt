@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(fltk-ribbon VERSION 0.2.1 LANGUAGES CXX)
+project(fltk-ribbon VERSION 0.3.0 LANGUAGES CXX)
 option(FLTK_RIBBON_BUILD_TESTS "Build native ribbon contracts (requires display)" ${PROJECT_IS_TOP_LEVEL})
 option(FLTK_RIBBON_BUILD_EXAMPLE "Build a standalone native ribbon example" ${PROJECT_IS_TOP_LEVEL})
 if(NOT TARGET fltk::fltk)

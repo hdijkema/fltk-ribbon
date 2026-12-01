@@ -64,3 +64,9 @@ caption corner and verifies native ownership/16-pixel placement and one callback
 The independently installed build proves the new public symbol links. Glyph and
 section-caption appearance are reviewed in actual light/dark Typelior captures;
 tests do not duplicate the cosmetic drawing formula.
+
+## Compact layout profile, 0.3
+
+The 0.3 fixture shortens manual content and checks actual column geometry,
+callback preservation, caption/overflow clearance and compact restoration. Geometry
+assertions cover the public placement contract, not cosmetic pixel formulas.

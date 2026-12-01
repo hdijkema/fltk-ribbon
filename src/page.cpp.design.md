@@ -51,3 +51,9 @@ This removes 16 unused bottom pixels in the ordinary layout while preserving
 caption/scrollbar clearance for overflow. Native contracts check both widths and
 collapse/expand. Source/installed ribbon tests pass 1/1; Typelior suites 13/13 each.
 No document model/layout/recovery data changes.
+
+## Compact layout profile, 0.3
+
+Expanded groups use height 88; compact triggers use 64; popup groups retain that
+same profile inside a reduced 146-pixel panel. Captions agree after compact/normal
+restoration. Native scroll/compaction policy and borrowed lifetime remain unchanged.

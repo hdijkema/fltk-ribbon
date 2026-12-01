@@ -96,11 +96,11 @@ void Page::layout() {
         compact.labelsize(group.labelsize());
         if (open_ != &group) {
             const bool focused = group.contains(Fl::focus());
-            group.resize(left, scroll_->y() + 2, group.w(), 108);
+            group.resize(left, scroll_->y() + 2, group.w(), 88);
             if (entry.folded) { compact.show(); group.hide(); if (focused) compact.take_focus(); }
             else group.show();
         }
-        compact.resize(left + 2, scroll_->y() + 6, 86, 76);
+        compact.resize(left + 2, scroll_->y() + 6, 86, 64);
         if (entry.folded) compact.show(); else compact.hide();
         left += (entry.folded ? 90 : group.w()) + 4;
     }
@@ -129,7 +129,7 @@ void Page::open(Group& group) {
     int sx, sy, sw, sh;
     Fl::screen_work_area(sx, sy, sw, sh, anchor_x, anchor_y);
     auto* saved = Fl_Group::current();
-    Panel panel(std::min(group.w() + 12, sw), std::min(166, sh), group.label());
+    Panel panel(std::min(group.w() + 12, sw), std::min(146, sh), group.label());
     panel.color(group.color());
     panel.border(0);
     auto* close = new Fl_Button(panel.w() - 28, 3, 24, 22);
@@ -148,7 +148,7 @@ void Page::open(Group& group) {
                    std::clamp(anchor_y, sy, std::max(sy, sy + sh - panel.h())));
     open_ = &group;
     contents->add(group);
-    group.resize(6, 30, group.w(), 108);
+    group.resize(6, 30, group.w(), 88);
     group.show();
     const auto restore = [&] {
         auto* focus = Fl::focus();

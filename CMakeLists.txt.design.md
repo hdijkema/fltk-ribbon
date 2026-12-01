@@ -31,3 +31,8 @@ dependency, C++ standard, download, license or document API change is introduced
 Version 0.2.1 adds DialogLauncher to the installed public header/static archive
 and reduces section-caption typography. Rebuild consumers; FLTK is still the only
 required library. Independent consumers require 0.2.1 to prove the new symbol.
+
+## Compact layout profile, 0.3
+
+Version 0.3.0 marks the smaller content-band contract. Manual source clients may
+need shorter controls; source and installed consumers rebuild together.

@@ -47,3 +47,10 @@ size. Geometry, caption band, controls, tab labels and gallery text do not chang
 The companion DialogLauncher in controls.cpp gives optional caption-corner actions
 one consistent mark. Actual Typelior light/dark output is visually checked rather
 than locking this reversible typography choice into a formula-mirroring test.
+
+## Compact layout profile, 0.3
+
+The 0.3 profile uses a 64-pixel content band, 88-pixel groups and 130-pixel expanded
+ribbon, plus only a required overflow scrollbar. Header/collapsed height stays 30.
+Captions/launchers share one fixed bottom baseline. Manual controls must fit 64
+rather than 76 pixels; callers shorten older 72-pixel tools/two 32-pixel rows.

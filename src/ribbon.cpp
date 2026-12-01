@@ -7,14 +7,14 @@
 
 namespace fltk_ribbon {
 
-Group::Group(int x, int y, int width, const char* caption) : Fl_Group(x, y, width, 108) {
+Group::Group(int x, int y, int width, const char* caption) : Fl_Group(x, y, width, 88) {
     copy_label(caption); box(FL_FLAT_BOX); resizable(nullptr); clip_children(1); end();
 }
 
 // Keep application controls native and validate before transferring their owner.
 void Group::add_control(Fl_Widget& control, int left, int top, int width, int height) {
     if (!columns_.empty() || control.contains(this) || left < 0 || top < 0 || width <= 0 || height <= 0 ||
-        left > w() - 12 - width || top > 76 - height)
+        left > w() - 12 - width || top > 64 - height)
         throw std::invalid_argument("Ribbon control must fit its group's content band");
     Fl_Group::add(control);
     control.resize(x() + 6 + left, y() + 4 + top, width, height);
@@ -91,9 +91,9 @@ Page* Ribbon::selected() const noexcept { return static_cast<Page*>(tabs_->value
 int Ribbon::preferred_height() const noexcept {
     if (collapsed_) return 30;
     const auto* page = selected();
-    if (!page || !page->overflow_) return 150;
+    if (!page || !page->overflow_) return 130;
     const int local_size = page->scroll_->scrollbar_size();
-    return 150 + (local_size ? local_size : Fl::scrollbar_size());
+    return 130 + (local_size ? local_size : Fl::scrollbar_size());
 }
 
 void Ribbon::select(Page& page) {

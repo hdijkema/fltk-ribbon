@@ -136,7 +136,7 @@ int main() {
             action->copy_label("Paste");
             int clicks = 0;
             action->callback([](Fl_Widget*, void* p) { ++*static_cast<int*>(p); }, &clicks);
-            group.add_control(*action, 0, 0, 65, 72);
+            group.add_control(*action, 0, 0, 65, 60);
             action->do_callback(); require(clicks == 1, "Reparenting lost native callback/context");
             action->type(FL_TOGGLE_BUTTON); action->value(1); action->deactivate();
             require(action->value() == 1 && !action->active(), "Native state was not retained"); action->activate();
@@ -162,19 +162,19 @@ int main() {
             ribbon->available(context, true);
             require(context.parent() == &ribbon->tabs() && ribbon->tabs().child(2) == &context, "Context reactivation lost tab order");
             ribbon->select(home); ribbon->resize(10, 10, 300, 166); Fl::check();
-            require(ribbon->h() == 150 + Fl::scrollbar_size(), "Overflow clipped caption or reserved incorrect scrollbar height");
+            require(ribbon->h() == 130 + Fl::scrollbar_size(), "Overflow clipped caption or reserved incorrect scrollbar height");
             home.reveal(*far); Fl::check();
             require(home.scroll().xposition() > 0 && far->x() >= home.scroll().x() &&
                 far->x() + far->w() <= home.scroll().x() + home.scroll().w(), "Overflow action cannot be revealed");
             ribbon->resize(0, 0, 1600, 166); Fl::check();
-            require(ribbon->h() == 150, "Wide ribbon retained unused bottom scrollbar space");
+            require(ribbon->h() == 130, "Wide ribbon retained unused bottom scrollbar space");
             if (home.scroll().xposition() != 0) throw std::runtime_error("Wide resize retained offset=" + std::to_string(home.scroll().xposition()) +
                 " scroll-width=" + std::to_string(home.scroll().w()) + " first-group-width=" + std::to_string(group.w()));
             Fl::focus(action); ribbon->collapsed(true);
             require(ribbon->h() == 30 && !home.scroll().visible() && Fl::focus() == &ribbon->tabs(),
                 "Collapsed ribbon retained content or hidden keyboard focus");
             right(ribbon->tabs());
-            require(ribbon->h() == 150 && home.scroll().visible() && action->value() == 1,
+            require(ribbon->h() == 130 && home.scroll().visible() && action->value() == 1,
                 "Native tab selection did not expand or retain control state");
             ribbon->available(context, false); // Hidden pages must also be destroyed.
             window.hide();
@@ -211,7 +211,7 @@ int main() {
             rejects([&] { small.add_control(*rejected); });
             require(rejected->parent() == &window, "Full column changed rejected control ownership");
             rejects([&] { commands.add_control(*rejected, 0, 0, 20, 20); });
-            require(split->h() == 76 && toggle->h() == 37 && choice->y() == toggle->y() + 39,
+            require(split->h() == 64 && toggle->h() == 31 && choice->y() == toggle->y() + 33,
                 "Automatic large/two-row geometry is wrong");
             auto& styles = page.add_group("Styles");
             styles.collapse_priority(20);
@@ -254,7 +254,7 @@ int main() {
             Fl::remove_timeout(escape_panel, &escaped);
             require(escaped && clicks == 2 && commands.parent() == &page.scroll(), "Panel Escape invoked an action or lost ownership");
             ribbon->resize(0, 0, 900, 166); Fl::check();
-            require(!page.compact(commands) && commands.visible() && action->w() == 72 && split->h() == 76,
+            require(!page.compact(commands) && commands.visible() && action->w() == 72 && split->h() == 64,
                 "Expanding failed to restore layout/state");
             int selected = 0;
             final->callback([](Fl_Widget*, void* context) { ++*static_cast<int*>(context); }, &selected);

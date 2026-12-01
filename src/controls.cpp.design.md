@@ -35,3 +35,10 @@ retains its own hover/active styling. A clipped line mark draws an open corner a
 southeast arrow using active label ink or the native inactive color, independently
 of fonts, SVGs or Unicode glyphs. Native focus indication remains. The optional
 constructor text is a tooltip. The host owns the action and all dialog lifetime.
+
+## Compact layout profile, 0.3
+
+Column spans 64 logical pixels. Two rows give 31-pixel controls at 33-pixel pitch;
+three rows give 20 at 22 pitch. Three-row spans fill 64. Native ownership/callbacks
+stay unchanged. Hosts composing nonresizable subgroups must also resize their
+actual children; resizing only the parent cannot update those inner controls.

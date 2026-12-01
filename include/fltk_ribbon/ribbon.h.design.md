@@ -88,3 +88,9 @@ The host decides which dialog to open. No modal behavior or document command is
 built in. CSS wrappers may style the native box without changing the icon.
 Group captions use 80% of the former derived font size, rounded with an 8-pixel
 minimum; button/tab/gallery text is unaffected.
+
+## Compact layout profile, 0.3
+
+The 0.3 placement profile uses content/group/expanded sizes 64/88/130 logical
+pixels. Header/collapse stays 30. Manual controls must now fit 64; callers rebuild
+and update layout. Native callback/ownership APIs remain unchanged.

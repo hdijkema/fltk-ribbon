@@ -1,4 +1,4 @@
-# fltk-ribbon 0.2 API
+# fltk-ribbon 0.3 API
 
 Header: `<fltk_ribbon/ribbon.h>`. Target: `fltk-ribbon::fltk-ribbon`.
 Requires C++17 and FLTK 1.4.5; no CSS, SVG decoder or document engine.
@@ -20,9 +20,9 @@ small.add_control(*new Fl_Button(0, 0, 1, 1, "Copy"));
 ribbon->layout();
 ```
 
-Column layouts use one, two or three rows: `add_column(width, 2)` gives two 37-pixel
-controls; the default is three 24-pixel rows. A control's span must fit remaining
-rows. Three default rows form one 76-pixel large control. Group width is derived
+Column layouts use one, two or three rows: `add_column(width, 2)` gives two 31-pixel
+controls; the default is three 20-pixel rows. A control's span must fit remaining
+rows. Three default rows form one 64-pixel large control. Group width is derived
 from columns. `launcher(button)` adds an optional caption-corner native action
 after columns. Manual `add_group(caption,width)` plus content-band `add_control`
 remains supported; do not mix the two placement modes within one group.
@@ -38,7 +38,7 @@ GalleryItem for a flat sample and a separate caption:
 ```cpp
 auto& styles = home.add_group("Styles");
 auto& column = styles.add_column(300);
-auto* gallery = new fltk_ribbon::Gallery(0, 0, 300, 76);
+auto* gallery = new fltk_ribbon::Gallery(0, 0, 300, 64);
 column.add_control(*gallery, 3);
 auto* item = new fltk_ribbon::GalleryItem(0, 0, 1, 1, "Heading 1");
 item->preview("AaBbCc", FL_HELVETICA_BOLD, 20);
@@ -87,7 +87,7 @@ operations, callbacks and destruction run on the GUI thread.
 true restores original order. Foreign pages/groups reject. `select(page)` requires
 availability and invokes no synthetic callback. Native page changes, availability
 and collapse report through Ribbon's ordinary callback. `collapsed(bool)` changes
-height to `preferred_height()` (30 collapsed, 150 expanded plus a native scrollbar only
+height to `preferred_height()` (30 collapsed, 130 expanded plus a native scrollbar only
 when the selected page still overflows); hosts resize the workspace in that callback.
 Selecting a tab expands a collapsed ribbon. `tabs()` lends native focus access.
 
@@ -124,3 +124,14 @@ Group section captions now use approximately 80% of their previous derived size,
 rounded with an 8-pixel minimum. Host label size remains the input; action-button,
 tab and gallery-item text is unchanged. Existing launcher(Fl_Button&) remains valid.
 See [ADR-004](docs/adr/004-dialog-launcher-and-caption-hierarchy.md).
+
+## Compact layout profile, 0.3
+
+Content is 64 logical pixels; Group is 88; expanded Ribbon is 130 plus only an actual
+overflow scrollbar. Header/collapsed stays 30. Two-row Column controls are 31 at 33
+pitch; three-row controls 20 at 22 pitch. Three-row spans fill 64.
+
+Migration: shorten manual 72-pixel tools to at most 64; two 28-pixel rows at offsets
+0/33 fit. Composed nonresizable groups need their inner controls resized explicitly.
+Ownership/events/compaction remain native. Request 0.3.0 and rebuild. See
+[ADR-005](docs/adr/005-compact-content-band.md).

@@ -95,3 +95,10 @@ wraps the native button with optional CSS and supplies the actual settings actio
 [ADR-004](adr/004-dialog-launcher-and-caption-hierarchy.md) records reuse and bounds.
 Windows/MSVC Release native and installed consumers pass 1/1 each. Typelior source/
 installed suites pass 17/17 each; actual light/dark captures verify marks/captions.
+
+## Compact content, 0.3
+
+Column, Group, compact panels and expanded Ribbon share a smaller profile. Hosts
+update manual tools and inner nonresizable groups. Source/installed contracts check
+geometry, overflow and popup restoration; Typelior light/dark/narrow captures check
+adoption. See [ADR-005](adr/005-compact-content-band.md).

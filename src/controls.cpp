@@ -54,7 +54,7 @@ private:
 };
 }
 // The fixed band divides into equal rows; host controls retain native sizing.
-Column::Column(int x, int y, int width, int rows) : Fl_Group(x, y, width, 76), rows_(rows) {
+Column::Column(int x, int y, int width, int rows) : Fl_Group(x, y, width, 64), rows_(rows) {
     if (rows < 1 || rows > 3) throw std::invalid_argument("Ribbon column needs 1..3 rows");
     resizable(nullptr);
     end();
@@ -65,7 +65,7 @@ void Column::add_control(Fl_Widget& control, int rows) {
     if (control.contains(this) || rows < 1 || rows > rows_ - used_)
         throw std::invalid_argument("Ribbon column needs 1..3 available rows");
     Fl_Group::add(control);
-    const int step = 78 / rows_;
+    const int step = 66 / rows_;
     control.resize(x(), y() + used_ * step, w(), rows * step - 2);
     used_ += rows;
     init_sizes();
