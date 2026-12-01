@@ -8,7 +8,7 @@
 namespace fltk_ribbon {
 
 Group::Group(int x, int y, int width, const char* caption) : Fl_Group(x, y, width, 88) {
-    copy_label(caption); box(FL_FLAT_BOX); resizable(nullptr); clip_children(1); end();
+    copy_label(caption); align(FL_ALIGN_INSIDE); box(FL_FLAT_BOX); resizable(nullptr); clip_children(1); end();
 }
 
 // Keep application controls native and validate before transferring their owner.
@@ -48,12 +48,15 @@ void Group::launcher(Fl_Button& button) {
 
 // Native controls draw themselves; only the caption and group separator are new.
 void Group::draw() {
-    draw_box(); draw_children();
+    const bool full = (damage() & ~FL_DAMAGE_CHILD) != 0;
+    if (full) draw_box();
+    draw_children();
+    if (!full) return;
     fl_color(fl_color_average(labelcolor(), color(), .3f));
     fl_line(x() + w() - 1, y() + 4, x() + w() - 1, y() + h() - 6);
     // Section captions are 80% of the former size, still derived from host CSS.
     fl_color(labelcolor()); fl_font(labelfont(), std::max(8,(std::max(10,labelsize()-2)*4+2)/5));
-    if (label()) fl_draw(label(), x() + 4, y() + h() - 24, w() - 30, 20, FL_ALIGN_CENTER | FL_ALIGN_INSIDE);
+    if (label()) fl_draw(label(), x() + 4, y() + h() - 24, w() - 8, 20, FL_ALIGN_CENTER | FL_ALIGN_INSIDE);
 }
 
 // Native tabs retain their own mnemonics, keyboard dispatch and overflow menu.

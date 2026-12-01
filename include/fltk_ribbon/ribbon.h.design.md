@@ -94,3 +94,11 @@ minimum; button/tab/gallery text is unaffected.
 The 0.3 placement profile uses content/group/expanded sizes 64/88/130 logical
 pixels. Header/collapse stays 30. Manual controls must now fit 64; callers rebuild
 and update layout. Native callback/ownership APIs remain unchanged.
+
+## Styled native menus, 0.3.1
+
+SplitButton(action, menu, large) adopts both supplied heap controls without cloning
+or callback forwarding. This permits a CSS-wrapped Fl_Menu_Button while the ribbon
+stays independent of CSS. The original constructor still supplies a native menu.
+Group captions are centered across their group and marked inside so FLTK parents
+do not also paint them as outside labels. Header geometry documents 64/88/130.

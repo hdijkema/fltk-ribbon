@@ -135,3 +135,11 @@ Migration: shorten manual 72-pixel tools to at most 64; two 28-pixel rows at off
 0/33 fit. Composed nonresizable groups need their inner controls resized explicitly.
 Ownership/events/compaction remain native. Request 0.3.0 and rebuild. See
 [ADR-005](docs/adr/005-compact-content-band.md).
+
+## Styled menu composition (0.3.1)
+
+SplitButton(Fl_Button& action, Fl_Menu_Button& menu, bool large = true) transfers both
+heap controls to the group. Their own callbacks, theme subclasses, items and values
+are retained. The existing action/large constructor remains available and creates
+an ordinary native menu. Ribbon depends only on FLTK; hosts may supply CSS wrappers.
+Section captions have one centered owner rather than a second outside group label.

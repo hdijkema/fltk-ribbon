@@ -36,3 +36,6 @@ required library. Independent consumers require 0.2.1 to prove the new symbol.
 
 Version 0.3.0 marks the smaller content-band contract. Manual source clients may
 need shorter controls; source and installed consumers rebuild together.
+
+Current dropdown-composition update requires 0.3.1. Source and installed
+consumers retain native FLTK controls and independently verify the updated package.

@@ -73,10 +73,14 @@ void Column::add_control(Fl_Widget& control, int rows) {
 
 // Keep the host button itself so shortcuts, SVG ownership and toggles survive.
 SplitButton::SplitButton(Fl_Button& action, bool large)
-    : Fl_Group(0, 0, 1, 1), action_(&action), large_(large) {
-    add(action);
-    menu_ = new Fl_Menu_Button(0, 0, 1, 1);
+    : SplitButton(action,*new Fl_Menu_Button(0,0,1,1),large) {
     menu_->tooltip("More options");
+}
+
+// Adopt the actual host-styled menu; never clone or forward its callback.
+SplitButton::SplitButton(Fl_Button& action,Fl_Menu_Button& menu,bool large)
+    : Fl_Group(0,0,1,1),action_(&action),menu_(&menu),large_(large) {
+    add(action); add(menu);
     resizable(nullptr);
     end();
 }

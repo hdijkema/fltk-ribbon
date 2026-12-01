@@ -54,3 +54,12 @@ The 0.3 profile uses a 64-pixel content band, 88-pixel groups and 130-pixel expa
 ribbon, plus only a required overflow scrollbar. Header/collapsed height stays 30.
 Captions/launchers share one fixed bottom baseline. Manual controls must fit 64
 rather than 76 pixels; callers shorten older 72-pixel tools/two 32-pixel rows.
+
+Group owns its caption drawing and sets FL_ALIGN_INSIDE to prevent parent outside-
+label painting. The caption is horizontally centered over the whole section;
+its shared vertical band and typography remain unchanged. This removes stray
+caption ink at the page edge and avoids a launcher-dependent horizontal offset.
+
+Group follows native child-damage handling: a child-only update does not clear the
+whole section background or repaint its caption. Unchanged neighboring controls
+therefore remain visible during menu/button hover and input refresh.

@@ -46,6 +46,8 @@ private:
 class SplitButton : public Fl_Group {
 public:
     SplitButton(Fl_Button& action, bool large = true);
+    // Transfers both native controls; supplied menu keeps its theme and callbacks.
+    SplitButton(Fl_Button& action, Fl_Menu_Button& menu, bool large = true);
     Fl_Button& action() noexcept { return *action_; }
     Fl_Menu_Button& menu() noexcept { return *menu_; }
     void resize(int x, int y, int width, int height) override;
@@ -114,12 +116,12 @@ private:
 // pre: GUI thread; heap controls transfer to FLTK parenting, never a second owner.
 // result: Native callbacks, shortcuts, toggle/value and tooltip behavior are retained.
 // internals: Fixed measured group width; host places small/large controls in its
-//            76-pixel content band. Page scrolling keeps wide groups reachable.
+//            64-pixel content band. Page scrolling keeps wide groups reachable.
 class Group : public Fl_Group {
 public:
     Group(int x, int y, int width, const char* caption);
     // Coordinates are relative to the content band, excluding six-pixel padding.
-    // Valid controls fit width-12 by 76; invalid placement throws before reparenting.
+    // Valid controls fit width-12 by 64; invalid placement throws before reparenting.
     void add_control(Fl_Widget& control, int left, int top, int width, int height);
     // Automatic columns grow this group's expanded width. Do not mix with manual
     // add_control placement in the same group. Each column owns one to three rows.
@@ -174,7 +176,7 @@ private:
 //            pages remain owned but outside the tabs, retaining controls/state.
 class Ribbon : public Fl_Group {
 public:
-    Ribbon(int x, int y, int width, int height = 150);
+    Ribbon(int x, int y, int width, int height = 130);
     Page& add_page(const char* caption);
     Page* selected() const noexcept;
     void select(Page& page); // No action callback; a fitted height change notifies.
@@ -182,7 +184,7 @@ public:
     bool available(const Page& page) const;
     void collapsed(bool value); // Resize to preferred height and notify host on change.
     bool collapsed() const noexcept { return collapsed_; }
-    // Fit the 108-pixel groups; reserve extra height only for actual page overflow.
+    // Fit the 88-pixel groups; reserve extra height only for actual page overflow.
     int preferred_height() const noexcept;
     void layout(); // After host label/theme changes; no document/input side effects.
     void resize(int x, int y, int width, int height) override;

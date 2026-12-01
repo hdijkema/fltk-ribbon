@@ -42,3 +42,10 @@ Column spans 64 logical pixels. Two rows give 31-pixel controls at 33-pixel pitc
 three rows give 20 at 22 pitch. Three-row spans fill 64. Native ownership/callbacks
 stay unchanged. Hosts composing nonresizable subgroups must also resize their
 actual children; resizing only the parent cannot update those inner controls.
+
+## Host-supplied native menu, 0.3.1
+
+The original SplitButton constructor delegates to an overload taking the host's
+actual Fl_Menu_Button. Both controls transfer to the split group; existing values,
+callbacks and theme wrappers survive. The ribbon supplies no CSS dependency or
+replacement popup. Ownership/cancel tests use a supplied native menu explicitly.

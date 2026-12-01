@@ -191,7 +191,11 @@ int main() {
             auto* action = new LifetimeButton(deaths);
             action->copy_label("Action");
             action->callback([](Fl_Widget*, void* p) { ++*static_cast<int*>(p); }, &clicks);
-            auto* split = new SplitButton(*action);
+            auto* supplied_menu = new Fl_Menu_Button(0,0,1,1);
+            supplied_menu->box(FL_FLAT_BOX);
+            auto* split = new SplitButton(*action,*supplied_menu);
+            require(&split->menu() == supplied_menu && supplied_menu->parent() == split && supplied_menu->box() == FL_FLAT_BOX,
+                "Split action did not retain the supplied native menu and theme");
             split->menu().add("Alternative", 0, [](Fl_Widget*, void* p) { ++*static_cast<int*>(p); }, &menu_clicks);
             large.add_control(*split, 3);
             auto& small = commands.add_column(90, 2);

@@ -102,3 +102,8 @@ Column, Group, compact panels and expanded Ribbon share a smaller profile. Hosts
 update manual tools and inner nonresizable groups. Source/installed contracts check
 geometry, overflow and popup restoration; Typelior light/dark/narrow captures check
 adoption. See [ADR-005](adr/005-compact-content-band.md).
+
+Native split-menu styling is supplied by the host through the two-control
+constructor. Do not clone menu items/callbacks or add a CSS dependency here.
+Group draws its caption once inside the fixed caption band; parent outside-label
+painting must stay disabled. Existing compact/overflow ownership remains unchanged.

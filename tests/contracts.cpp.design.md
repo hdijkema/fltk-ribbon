@@ -70,3 +70,7 @@ tests do not duplicate the cosmetic drawing formula.
 The 0.3 fixture shortens manual content and checks actual column geometry,
 callback preservation, caption/overflow clearance and compact restoration. Geometry
 assertions cover the public placement contract, not cosmetic pixel formulas.
+
+The split fixture now transfers a supplied native menu, verifies that its identity,
+parent and flat box survive, and exercises the same real menu cancellation and
+independent action callback as before. Default composition remains used by examples.
