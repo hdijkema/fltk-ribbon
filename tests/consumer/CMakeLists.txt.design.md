@@ -26,3 +26,7 @@ consumers retain native FLTK controls and independently verify the updated packa
 
 The consumer now requires 0.3.2 so specialized Alt+Down dispatch and caption policy
 are consistent with source builds. The same actual native contract source is linked.
+
+## Context actions and list membership, 0.4 (2026-12-02)
+
+Require installed 0.4.0 and compile the same contracts against exported public headers/targets, including context/membership APIs.

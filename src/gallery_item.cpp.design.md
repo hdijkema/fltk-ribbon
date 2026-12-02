@@ -27,3 +27,7 @@ outside this slice.
 Pending pointer selection is restored on hide/deactivation, and releasing outside
 a tile cancels its activation. A synthetic press followed by Escape verifies that
 no selected value or command remains after cancel.
+
+## Context actions and list membership, 0.4 (2026-12-02)
+
+Context hooks consume right-button push/drag/release plus Menu and Shift+F10 without native primary activation. Fl_Widget_Tracker protects callbacks that remove their anchor; a chosen action dismisses the owning grid. List rows draw a clipped caption/native image with ordinary selection/hover/focus framing.

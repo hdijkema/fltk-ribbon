@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <stdexcept>
 #include <utility>
+#include <FL/Fl_Image.H>
 
 namespace fltk_ribbon {
 // Native activation is retained, while drawing deliberately has no raised button.
@@ -25,9 +26,25 @@ void GalleryItem::preview(const char* text, Fl_Font font, int size) {
     sample_size_ = size;
     redraw();
 }
+void GalleryItem::context_menu(std::function<bool(GalleryItem&)> callback) { context_ = std::move(callback); }
+void GalleryItem::list_row(bool value) { list_row_ = value; redraw(); }
 
 // Track only painting state; native FLTK retains activation, focus and shortcuts.
 int GalleryItem::handle(int event) {
+    if (context_press_ && (event == FL_DRAG || event == FL_RELEASE)) {
+        if (event == FL_RELEASE) context_press_ = false;
+        return 1;
+    }
+    if (event == FL_PUSH) context_press_ = false;
+    if (active_r() && context_ && ((event == FL_PUSH && Fl::event_button() == FL_RIGHT_MOUSE) ||
+        (event == FL_KEYDOWN && (Fl::event_key() == FL_Menu || (Fl::event_key() == FL_F+10 && Fl::event_state(FL_SHIFT)))))) {
+        Fl_Widget_Tracker alive(this);
+        context_press_ = event == FL_PUSH;
+        const auto callback = context_;
+        const bool chosen = callback(*this);
+        if (alive.exists() && chosen && gallery_) gallery_->dismiss();
+        return 1;
+    }
     if (event == FL_PUSH) { before_press_ = value(); pressing_ = true; }
     if ((event == FL_HIDE || event == FL_DEACTIVATE) && pressing_) { value(before_press_); pressing_ = false; }
     if (event == FL_RELEASE && pressing_) {
@@ -64,6 +81,15 @@ void GalleryItem::draw() {
         fl_rect(x(), y(), w(), h());
     }
     fl_color(active_r() ? labelcolor() : fl_inactive(labelcolor()));
+    if (list_row_) {
+        fl_push_clip(x()+4,y()+2,std::max(0,w()-8),std::max(0,h()-4));
+        if (image()) image()->draw(x()+4,y()+(h()-image()->h())/2);
+        else {
+            fl_font(sample_font_,sample_size_);
+            if (label()) fl_draw(label(),x()+8,y(),std::max(0,w()-16),h(),FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+        }
+        fl_pop_clip(); fl_pop_clip(); return;
+    }
     const int caption_height = std::min(18, h());
     const int sample_height = std::max(0, h() - caption_height - 4);
     fl_font(sample_font_, sample_size_);

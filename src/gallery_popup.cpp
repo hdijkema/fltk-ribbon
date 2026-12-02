@@ -84,13 +84,14 @@ void Gallery::popup(int columns) {
     if (popup_ || PopupDispatch::active || items_.empty() || !visible_r() || !active_r()) return;
     int cell_width = 32;
     std::vector<Fl_Button*> buttons;
-    for (const auto& item : items_) { cell_width = std::max(cell_width, item.width); buttons.push_back(item.widget); }
+    for (const auto& item : items_) if (item.visible) { cell_width = std::max(cell_width, item.width); buttons.push_back(item.widget); }
+    if (buttons.empty()) return;
     const int anchor_x = window()->x_root() + x(), anchor_y = window()->y_root() + y();
     int sx, sy, sw, sh;
     Fl::screen_work_area(sx, sy, sw, sh, anchor_x, anchor_y);
     const int scrollbar = Fl::scrollbar_size();
     columns = std::max(1, std::min(columns, (sw - 12 - scrollbar) / (cell_width + 3)));
-    const int rows = (static_cast<int>(items_.size()) + columns - 1) / columns;
+    const int rows = (static_cast<int>(buttons.size()) + columns - 1) / columns;
     auto* saved = Fl_Group::current();
     GridPopup panel(std::min(sw, columns * (cell_width + 3) + 12 + scrollbar), std::min(sh, rows * 67 + 12), buttons, columns);
     Fl_Group::current(saved);
@@ -106,13 +107,13 @@ void Gallery::popup(int columns) {
         for (const auto& item : items_) strip_->add(*item.widget);
         popup_ = nullptr;
         layout();
-        for (const auto& item : items_) if (item.widget->value()) { reveal(*item.widget); break; }
+        for (const auto& item : items_) if (item.visible && item.widget->value()) { reveal(*item.widget); break; }
         if (return_to_trigger) expander_->take_focus();
         else focus->take_focus();
     };
     try {
-        for (std::size_t i = 0; i < items_.size(); ++i) {
-            auto* item = items_[i].widget;
+        for (std::size_t i = 0; i < buttons.size(); ++i) {
+            auto* item = buttons[i];
             panel.viewport->add(*item);
             item->resize(6 + static_cast<int>(i % columns) * (cell_width + 3), 6 + static_cast<int>(i / columns) * 67, cell_width, 64);
         }

@@ -33,3 +33,7 @@ selected state, and opening/dismissing a grid inside a compact panel. Actual app
 smoke invokes the expander, checks all six same items, cancels without a new revision,
 applies Quote and undoes it. Light/dark popup captures are reviewed. Full Word
 menus, document hover previews and accessibility/platform parity are not claimed.
+
+## Context actions and list membership, 0.4 (2026-12-02)
+
+Only visible member flags contribute buttons to grid bounds/order. An all-hidden gallery returns without opening a native modal. Exit reparents all managed items and reapplies flags after clearing popup_, preserving hide/show changes made by a context action.

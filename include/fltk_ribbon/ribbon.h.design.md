@@ -106,3 +106,7 @@ do not also paint them as outside labels. Header geometry documents 64/88/130.
 Version 0.3.2 keeps all signatures and 64/88/130 geometry. Captions use 90% size
 and a baseline matching the launcher's bottom stroke. Specialized menu subtypes
 receive Alt+Down before native fallback, permitting independent palette components.
+
+## Context actions and list membership, 0.4 (2026-12-02)
+
+GalleryItem gains a copied context hook, separate from activation, and optional caption/image list-row painting. Gallery membership flags retain host objects and callbacks. The host owns images/menu actions and defers structural edits until popup return. GUI thread only; no document/database dependency.

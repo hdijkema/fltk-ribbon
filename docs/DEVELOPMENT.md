@@ -111,3 +111,14 @@ painting must stay disabled. Existing compact/overflow ownership remains unchang
 Caption refinement 0.3.2 uses a 90% size and explicit bottom-stroke baseline. Avoid
 changing document/editor geometry for this caption-only adjustment. Alt+Down tests
 also cover a specialized menu handler, preserving native fallback for regular menus.
+
+## Gallery context and membership, 0.4
+
+GalleryItem::context_menu accepts std::function<bool(GalleryItem&)>; right-click,
+Menu and Shift+F10 call it without primary activation. Return true after choosing
+an action to dismiss the expanded grid. Queue structural mutations until popup
+return. list_row(true) draws a flat caption or borrowed native image; the host must
+keep that image alive. Gallery::visible(item,bool) retains objects/callbacks while
+changing strip/grid membership; unknown items throw, hidden reveal is silent.
+Membership changes close an active grid safely. Rebuild native static consumers.
+See [ADR-006](adr/006-context-and-membership.md).

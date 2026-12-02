@@ -151,3 +151,14 @@ The baseline meets the DialogLauncher glyph's lower stroke; geometry remains fix
 SplitButton offers Alt+Down to the supplied menu's virtual handle first, falling
 back to the ordinary native popup when unhandled. A specialized chooser may retain
 native arrow painting with different popup content, without a ribbon dependency.
+
+## Gallery context and membership, 0.4
+
+GalleryItem::context_menu accepts std::function<bool(GalleryItem&)>; right-click,
+Menu and Shift+F10 call it without primary activation. Return true after choosing
+an action to dismiss the expanded grid. Queue structural mutations until popup
+return. list_row(true) draws a flat caption or borrowed native image; the host must
+keep that image alive. Gallery::visible(item,bool) retains objects/callbacks while
+changing strip/grid membership; unknown items throw, hidden reveal is silent.
+Membership changes close an active grid safely. Rebuild native static consumers.
+See [ADR-006](docs/adr/006-context-and-membership.md).

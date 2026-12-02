@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #include <fltk_ribbon/ribbon.h>
 #include <FL/Fl.H>
+#include <FL/Fl_Window.H>
 #include <FL/fl_draw.H>
 #include <algorithm>
 #include <stdexcept>
@@ -149,17 +150,33 @@ void Gallery::add_item(Fl_Button& item, int width) {
     layout();
 }
 
+// Keep hidden entries registered so reopening preserves object identity/callbacks.
+void Gallery::visible(Fl_Button& item,bool value) {
+    auto found = std::find_if(items_.begin(),items_.end(),[&](const Item& entry) { return entry.widget == &item; });
+    if (found == items_.end()) throw std::invalid_argument("Item does not belong to this gallery");
+    found->visible = value;
+    if (popup_) { popup_->hide(); return; }
+    layout();
+}
+bool Gallery::visible(const Fl_Button& item) const {
+    const auto found = std::find_if(items_.begin(),items_.end(),[&](const Item& entry) { return entry.widget == &item; });
+    if (found == items_.end()) throw std::invalid_argument("Item does not belong to this gallery");
+    return found->visible;
+}
+
 // Popup items have a different owner
 // and must not move when a host status/theme refresh lays out the original ribbon.
 void Gallery::layout() {
     for (auto* arrow : {previous_, next_, expander_}) { arrow->color(color()); arrow->labelcolor(labelcolor()); }
     if (popup_) return;
     int total = 4;
-    for (const auto& item : items_) total += item.width + 3;
+    for (const auto& item : items_) if (item.visible) total += item.width + 3;
     const int offset = std::clamp(strip_->xposition(), 0, std::max(0, total - strip_->w()));
     strip_->scroll_to(offset, 0);
     int left = strip_->x() + 3 - offset;
     for (const auto& item : items_) {
+        if (!item.visible) { item.widget->hide(); continue; }
+        item.widget->show();
         item.widget->resize(left, strip_->y() + 3, item.width, std::max(1, strip_->h() - 6));
         left += item.width + 3;
     }
@@ -182,6 +199,7 @@ void Gallery::resize(int x, int y, int width, int height) {
 void Gallery::reveal(const Fl_Widget& item) {
     const auto found = std::find_if(items_.begin(), items_.end(), [&](const Item& entry) { return entry.widget == &item; });
     if (found == items_.end()) throw std::invalid_argument("Item does not belong to this gallery");
+    if (!found->visible) return;
     if (popup_) return;
     int offset = strip_->xposition();
     if (item.x() < strip_->x() + 3) offset -= strip_->x() + 3 - item.x();

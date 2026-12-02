@@ -110,6 +110,15 @@ void inspect_gallery(void* context) {
 }
 
 struct NestedProbe { Gallery* gallery; Fl_Button* item; Fl_Window* host; bool observed = false; };
+struct ContextProbe { GalleryItem* item; bool handled = false; };
+// Invoke a real tile menu hook inside the expanded gallery without applying it.
+void context_in_gallery(void* context) {
+    auto& probe = *static_cast<ContextProbe*>(context);
+    const int old_key = Fl::e_keysym;
+    Fl::e_keysym = FL_Menu;
+    probe.handled = probe.item->handle(FL_KEYDOWN) == 1;
+    Fl::e_keysym = old_key;
+}
 // A compact group can contain a gallery; dismissing its grid must retain the panel.
 void inspect_nested_gallery(void* context) {
     auto& probe = *static_cast<NestedProbe*>(context);
@@ -283,6 +292,36 @@ int main() {
             }
             Fl::event_dispatch(delegated);
             require(forwarded > 0 && final->value(), "Gallery dispatcher did not chain host or retain selected item");
+            auto& context_item = *static_cast<GalleryItem*>(final);
+            int contexts = 0;
+            context_item.context_menu([&](GalleryItem&) { ++contexts; return false; });
+            const int saved_key = Fl::e_keysym, saved_state = Fl::e_state;
+            for (const int key : {FL_Button+FL_RIGHT_MOUSE,FL_Menu,FL_F+10}) {
+                Fl::e_keysym = key; Fl::e_state = key == FL_F+10 ? FL_SHIFT : 0;
+                require(context_item.handle(key == FL_Button+FL_RIGHT_MOUSE ? FL_PUSH : FL_KEYDOWN) == 1,
+                        "Context gesture was not handled");
+                if (key == FL_Button+FL_RIGHT_MOUSE) {
+                    context_item.handle(FL_DRAG); context_item.handle(FL_RELEASE);
+                    require(selected == 1,"Releasing a right-click activated the primary style action");
+                }
+            }
+            Fl::e_keysym = saved_key; Fl::e_state = saved_state;
+            require(contexts == 3 && selected == 1 && final->value(),"Context gesture activated or changed a tile");
+            context_item.context_menu([&](GalleryItem&) { ++contexts; gallery->visible(context_item,false); return true; });
+            ContextProbe context_probe{&context_item};
+            Fl::add_timeout(.02,context_in_gallery,&context_probe); gallery->popup(3);
+            Fl::remove_timeout(context_in_gallery,&context_probe);
+            require(context_probe.handled && contexts == 4 && selected == 1 && final->parent() == &gallery->scroll(),
+                    "Chosen context action failed to dismiss and restore the expanded gallery");
+            require(!context_item.visible() && !gallery->visible(context_item),"Popup restoration lost a membership change made by a context action");
+            context_item.context_menu({});
+            gallery->visible(context_item,false); gallery->reveal(context_item);
+            require(!gallery->visible(context_item) && !context_item.visible() && selected == 1,"Hiding membership activated or destroyed a tile");
+            gallery->visible(context_item,true);
+            require(gallery->visible(context_item) && context_item.visible() && selected == 1,"Restoring membership lost the real tile");
+            Fl_Button unmanaged(0,0,1,1);
+            rejects([&] { gallery->visible(unmanaged,false); });
+            rejects([&] { (void)gallery->visible(unmanaged); });
             ribbon->resize(0, 0, 360, 166); Fl::check();
             NestedProbe nested{gallery, final, &window};
             Fl::add_timeout(.02, inspect_nested_gallery, &nested);

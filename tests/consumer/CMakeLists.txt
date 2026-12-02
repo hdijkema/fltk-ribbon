@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 project(ribbon-installed-consumer LANGUAGES CXX)
-find_package(fltk-ribbon 0.3.2 CONFIG REQUIRED)
+find_package(fltk-ribbon 0.4.0 CONFIG REQUIRED)
 add_executable(ribbon-consumer ../contracts.cpp)
 target_link_libraries(ribbon-consumer PRIVATE fltk-ribbon::fltk-ribbon)
 enable_testing()

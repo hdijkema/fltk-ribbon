@@ -7,6 +7,7 @@
 #include <FL/Fl_Menu_Button.H>
 #include <string>
 #include <vector>
+#include <functional>
 
 namespace fltk_ribbon {
 class Gallery;
@@ -69,6 +70,12 @@ public:
     GalleryItem(int x, int y, int width, int height, const char* caption);
     // Copies text. Font size 1..96; invalid size leaves the previous preview intact.
     void preview(const char* text, Fl_Font font, int size);
+    // Host menu hook, separate from activation. Return true after choosing an
+    // action to close an expanded gallery; defer structural edits until return.
+    void context_menu(std::function<bool(GalleryItem&)> callback);
+    // A flat list row may use the caption as its preview, or an ordinary borrowed
+    // Fl_Widget image. Host owns image lifetime; activation behavior is unchanged.
+    void list_row(bool value);
     int handle(int event) override;
 protected:
     void draw() override;
@@ -79,8 +86,11 @@ private:
     int sample_size_ = 18;
     bool hovered_ = false;
     bool pressing_ = false;
+    bool context_press_ = false;
     int before_press_ = 0;
     Gallery* gallery_ = nullptr; // Borrowed owner; activation dismisses its popup.
+    std::function<bool(GalleryItem&)> context_;
+    bool list_row_ = false;
 };
 
 // goal: Present host-provided native preview items in a horizontal gallery.
@@ -88,8 +98,13 @@ private:
 // result: Native values/callbacks retained; overflow scrolls, focused items reveal.
 class Gallery : public Fl_Group {
 public:
+    using Fl_Group::visible;
     Gallery(int x, int y, int width, int height);
     void add_item(Fl_Button& item, int width);
+    // Membership is host UI state, not item destruction or a primary callback.
+    // Unknown items throw. A membership change safely closes an expanded popup.
+    void visible(Fl_Button& item,bool value);
+    bool visible(const Fl_Button& item) const;
     void layout();
     // Expand the same items into a screen-bounded grid (1..8 preferred columns).
     // GalleryItem activation closes; Escape/outside cancel without a callback.
@@ -105,7 +120,7 @@ public:
 private:
     friend class GalleryItem;
     void dismiss();
-    struct Item { Fl_Button* widget; int width; };
+    struct Item { Fl_Button* widget; int width; bool visible = true; };
     std::vector<Item> items_;
     Fl_Scroll* strip_;
     Fl_Button* previous_;
