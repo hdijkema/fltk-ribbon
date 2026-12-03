@@ -110,3 +110,7 @@ receive Alt+Down before native fallback, permitting independent palette componen
 ## Context actions and list membership, 0.4 (2026-12-02)
 
 GalleryItem gains a copied context hook, separate from activation, and optional caption/image list-row painting. Gallery membership flags retain host objects and callbacks. The host owns images/menu actions and defers structural edits until popup return. GUI thread only; no document/database dependency.
+
+Licensing: the owner-approved project grant is now LGPL-2.0-only WITH FLTK-exception.
+Only the attribution header changes; behavior and API contracts remain unchanged.
+See docs/LICENSING.md for third-party boundaries.

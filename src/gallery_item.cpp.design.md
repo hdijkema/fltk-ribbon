@@ -31,3 +31,7 @@ no selected value or command remains after cancel.
 ## Context actions and list membership, 0.4 (2026-12-02)
 
 Context hooks consume right-button push/drag/release plus Menu and Shift+F10 without native primary activation. Fl_Widget_Tracker protects callbacks that remove their anchor; a chosen action dismisses the owning grid. List rows draw a clipped caption/native image with ordinary selection/hover/focus framing.
+
+Licensing: the owner-approved project grant is now LGPL-2.0-only WITH FLTK-exception.
+Only the attribution header changes; behavior and API contracts remain unchanged.
+See docs/LICENSING.md for third-party boundaries.

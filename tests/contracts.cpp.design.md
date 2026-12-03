@@ -82,3 +82,7 @@ fallback. Caption baseline/size are visually reviewed in actual host captures.
 ## Context actions and list membership, 0.4 (2026-12-02)
 
 Additional contracts distinguish right-click push/drag/release, Menu and Shift+F10 from primary activation; chosen context actions close/restore expanded galleries. Membership changes during a popup survive restore, hide/show retain identity/value/callback and unknown-item operations reject. Existing native ownership/keyboard/overflow tests remain.
+
+Licensing: the owner-approved project grant is now LGPL-2.0-only WITH FLTK-exception.
+Only the attribution header changes; behavior and API contracts remain unchanged.
+See docs/LICENSING.md for third-party boundaries.

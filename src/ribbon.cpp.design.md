@@ -70,3 +70,7 @@ Section text uses 90% of the former derived size (rounded, minimum 8). Its expli
 baseline is group bottom minus 9, matching the DialogLauncher glyph's lower stroke.
 Clipping confines the centered text to its caption band. Group/column/header heights
 remain 88/64/30 and expanded height 130. This supersedes the earlier 80% refinement.
+
+Licensing: the owner-approved project grant is now LGPL-2.0-only WITH FLTK-exception.
+Only the attribution header changes; behavior and API contracts remain unchanged.
+See docs/LICENSING.md for third-party boundaries.

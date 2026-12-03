@@ -20,3 +20,7 @@ message dialogs in this manual example.
 The standalone gallery uses GalleryItem with a copied caption and illustrative
 AaBbCc typography. Its fixed right arrows page or expand the same items in a grid.
 Native callbacks/state remain host policy; there is no document engine dependency.
+
+Licensing: the owner-approved project grant is now LGPL-2.0-only WITH FLTK-exception.
+Only the attribution header changes; behavior and API contracts remain unchanged.
+See docs/LICENSING.md for third-party boundaries.

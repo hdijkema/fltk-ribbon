@@ -57,3 +57,7 @@ No document model/layout/recovery data changes.
 Expanded groups use height 88; compact triggers use 64; popup groups retain that
 same profile inside a reduced 146-pixel panel. Captions agree after compact/normal
 restoration. Native scroll/compaction policy and borrowed lifetime remain unchanged.
+
+Licensing: the owner-approved project grant is now LGPL-2.0-only WITH FLTK-exception.
+Only the attribution header changes; behavior and API contracts remain unchanged.
+See docs/LICENSING.md for third-party boundaries.

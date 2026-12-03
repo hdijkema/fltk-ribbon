@@ -38,3 +38,12 @@ no font-glyph, SVG or CSS dependency. See [API](API.md) and
 Version 0.3 reduces content/group/expanded heights to 64/88/130 logical pixels.
 Manual controls and children of nonresizable native groups must fit the new band.
 Captions share a fixed baseline. See [API](API.md).
+
+## Project license
+
+Original project code is licensed under **LGPL-2.0-only WITH FLTK-exception**, matching
+FLTK's LGPL version 2 plus its exception. See [LICENSE](LICENSE) for the full
+grant and [licensing scope](docs/LICENSING.md) for third-party boundaries.
+
+fltk-ribbon is based in part on the work of the
+[FLTK project](https://www.fltk.org/).

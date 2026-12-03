@@ -58,3 +58,7 @@ or document engines is introduced. Native contracts exercise both paths.
 ## Context actions and list membership, 0.4 (2026-12-02)
 
 Gallery::visible validates membership and changes a host UI flag. A popup membership change closes the grid and defers physical parenting/geometry to its restore path. Strip measurement skips hidden items; reveal of a known hidden item is silent. Objects remain gallery-owned for later restoration.
+
+Licensing: the owner-approved project grant is now LGPL-2.0-only WITH FLTK-exception.
+Only the attribution header changes; behavior and API contracts remain unchanged.
+See docs/LICENSING.md for third-party boundaries.

@@ -18,7 +18,7 @@ The optional constructor label is copied as a tooltip. The host supplies the rea
 action, translation and dialog; Group::launcher retains its existing button API
 and ownership. A native flat box gets a palette-derived highlight. Custom boxes
 keep their native/CSS painting. Inactive mark/focus use FLTK properties. The
-library still depends only on FLTK and remains LGPL-2.1-or-later.
+library still depends only on FLTK and remains LGPL-2.0-only WITH FLTK-exception.
 
 Group section text becomes about 80% of its former derived size with an 8-pixel
 minimum. Host label size remains authoritative. Other text and geometry remain

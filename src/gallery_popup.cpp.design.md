@@ -37,3 +37,7 @@ menus, document hover previews and accessibility/platform parity are not claimed
 ## Context actions and list membership, 0.4 (2026-12-02)
 
 Only visible member flags contribute buttons to grid bounds/order. An all-hidden gallery returns without opening a native modal. Exit reparents all managed items and reapplies flags after clearing popup_, preserving hide/show changes made by a context action.
+
+Licensing: the owner-approved project grant is now LGPL-2.0-only WITH FLTK-exception.
+Only the attribution header changes; behavior and API contracts remain unchanged.
+See docs/LICENSING.md for third-party boundaries.
