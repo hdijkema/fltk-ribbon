@@ -62,3 +62,7 @@ Gallery::visible validates membership and changes a host UI flag. A popup member
 Licensing: the owner-approved project grant is now LGPL-2.0-only WITH FLTK-exception.
 Only the attribution header changes; behavior and API contracts remain unchanged.
 See docs/LICENSING.md for third-party boundaries.
+
+## Independent action/menu state (2026-12-04)
+
+Alt+Down checks the supplied menu active state before dispatching or falling back to popup(). This prevents native/specialized disabled menus from opening. The menu can remain active beside an inactive primary action; callbacks/ownership/geometry stay unchanged.

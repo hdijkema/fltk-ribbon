@@ -340,6 +340,10 @@ int main() {
             const int old_key = Fl::e_keysym, old_state = Fl::e_state;
             Fl::e_keysym = FL_Down; Fl::e_state = FL_ALT;
             require(split->handle(FL_KEYDOWN) == 1 && menu->calls == 1,"Split did not delegate to a specialized chooser menu");
+            menu->deactivate(); split->handle(FL_KEYDOWN);
+            require(menu->calls==1,"Disabled split menu received Alt+Down");
+            menu->activate(); action->deactivate();
+            require(split->handle(FL_KEYDOWN)==1 && menu->calls==2,"Active menu became inaccessible with a disabled primary action");
             Fl::e_keysym = old_key; Fl::e_state = old_state;
         }
         std::cout << "PASS native ribbon parenting, callbacks, keyboard tabs, contextual pages, overflow and collapse\n";

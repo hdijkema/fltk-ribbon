@@ -86,3 +86,7 @@ Additional contracts distinguish right-click push/drag/release, Menu and Shift+F
 Licensing: the owner-approved project grant is now LGPL-2.0-only WITH FLTK-exception.
 Only the attribution header changes; behavior and API contracts remain unchanged.
 See docs/LICENSING.md for third-party boundaries.
+
+## Independent action/menu state (2026-12-04)
+
+Extend the specialized-menu keyboard contract: a disabled menu receives no Alt+Down, while an enabled menu still receives it beside a disabled primary action. Existing native popup, parenting, gallery, focus and compact-panel cases remain.

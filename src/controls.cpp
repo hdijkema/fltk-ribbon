@@ -104,6 +104,7 @@ void SplitButton::resize(int x, int y, int width, int height) {
 // Let the main control retain normal keys; Alt+Down explicitly enters its menu.
 int SplitButton::handle(int event) {
     if (event == FL_KEYDOWN && Fl::event_key() == FL_Down && Fl::event_state(FL_ALT) && active_r()) {
+        if(!menu_->active_r()) return 0;
         if (menu_->handle(event)) return 1;
         menu_->popup();
         return 1;

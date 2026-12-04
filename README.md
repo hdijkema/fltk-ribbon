@@ -47,3 +47,7 @@ grant and [licensing scope](docs/LICENSING.md) for third-party boundaries.
 
 fltk-ribbon is based in part on the work of the
 [FLTK project](https://www.fltk.org/).
+
+Version 0.4.1 respects disabled split menus for Alt+Down, while an enabled menu can
+remain usable beside a disabled primary action. Source and installed-consumer
+native contracts cover both cases; no public value layout changes.

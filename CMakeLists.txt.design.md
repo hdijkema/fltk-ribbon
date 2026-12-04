@@ -46,3 +46,7 @@ Source and installed contract targets qualify native fallback and subtype dispat
 ## Context actions and list membership, 0.4 (2026-12-02)
 
 SDK 0.4.0 records the new context/list-row/membership APIs and changed private native class layouts. Rebuild static consumers; toolkit dependency/export policy stays unchanged.
+
+## Independent action/menu state (2026-12-04)
+
+Patch version 0.4.1 carries the disabled split-menu keyboard guard. Public class layouts/signatures, dependencies and SameMinorVersion compatibility remain unchanged.

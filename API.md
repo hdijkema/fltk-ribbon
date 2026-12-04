@@ -162,3 +162,9 @@ keep that image alive. Gallery::visible(item,bool) retains objects/callbacks whi
 changing strip/grid membership; unknown items throw, hidden reveal is silent.
 Membership changes close an active grid safely. Rebuild native static consumers.
 See [ADR-006](docs/adr/006-context-and-membership.md).
+
+## Split-menu keyboard state (0.4.1)
+
+Alt+Down opens/delegates only when the menu child is active. The primary action
+may be disabled independently (for example Split table at row one while Join is
+valid). Ordinary native callback/ownership and compact-group behavior is unchanged.

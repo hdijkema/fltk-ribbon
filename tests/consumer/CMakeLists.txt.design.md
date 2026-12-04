@@ -30,3 +30,7 @@ are consistent with source builds. The same actual native contract source is lin
 ## Context actions and list membership, 0.4 (2026-12-02)
 
 Require installed 0.4.0 and compile the same contracts against exported public headers/targets, including context/membership APIs.
+
+## Independent action/menu state (2026-12-04)
+
+Require installed component 0.4.1; compile/run the same contract fixture against the exported archive and public headers, not source targets.

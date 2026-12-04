@@ -122,3 +122,5 @@ keep that image alive. Gallery::visible(item,bool) retains objects/callbacks whi
 changing strip/grid membership; unknown items throw, hidden reveal is silent.
 Membership changes close an active grid safely. Rebuild native static consumers.
 See [ADR-006](adr/006-context-and-membership.md).
+
+Version 0.4.1 checks menu active state before SplitButton Alt+Down dispatch. Native source and installed-consumer contracts cover disabled menus and independently disabled primary actions; no application command policy is introduced.
